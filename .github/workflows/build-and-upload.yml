@@ -4,6 +4,16 @@ on:
   push:
     tags:
       - "v*"
+  # "Run workflow" button in the Actions tab: a dry run. It builds, signs and notarises
+  # all three installers and attaches them to the run, but publishes nothing: no release,
+  # no upload to zstudio-site and no latest-release.json update.
+  workflow_dispatch:
+
+# electron-builder publishes each build to this repository's releases using the
+# built-in GITHUB_TOKEN, which needs write access to contents. The zstudio-site
+# release and latest-release.json use ZSTUDIO_SITE_TOKEN (another repository).
+permissions:
+  contents: write
 
 jobs:
   test:
@@ -13,7 +23,7 @@ jobs:
     needs: test
     runs-on: macos-latest
     env:
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       APPLE_ID: ${{ secrets.APPLE_ID }}
       APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -75,7 +85,12 @@ jobs:
           esac
 
       - name: Run macOS build
-        run: npm run package-mac
+        # Same steps as `npm run package-mac`; a tag push publishes, a manual run doesn't.
+        run: |
+          node scripts/fetch-sd-cpp.js mac
+          npm run build-prod
+          npm run copy-assets
+          npx electron-builder --mac --universal --publish ${{ github.event_name == 'push' && 'always' || 'never' }}
 
       - name: Rename DMG to fixed name before upload
         run: |
@@ -96,7 +111,7 @@ jobs:
     runs-on: windows-latest
     continue-on-error: true
     env:
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -141,7 +156,9 @@ jobs:
           esac
 
       - name: Run Windows build
-        run: npm run package-win
+        # Same steps as `npm run package-win`; a tag push publishes, a manual run doesn't.
+        run: |
+          node scripts/fetch-sd-cpp.js win && npm run build-prod && npm run copy-assets && npx electron-builder --win --x64 --publish ${{ github.event_name == 'push' && 'always' || 'never' }}
 
       - name: Rename EXE to fixed name before upload
         shell: powershell
@@ -171,7 +188,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -215,7 +232,12 @@ jobs:
           esac
 
       - name: Run Linux build
-        run: npm run package-linux
+        # Same steps as `npm run package-linux`; a tag push publishes, a manual run doesn't.
+        run: |
+          node scripts/fetch-sd-cpp.js linux
+          npm run build-prod
+          npm run copy-assets
+          npx electron-builder --linux --x64 --publish ${{ github.event_name == 'push' && 'always' || 'never' }}
 
       - name: Rename AppImage to fixed name before upload
         run: |
@@ -233,7 +255,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build-mac, build-win, build-linux]
     # Runs whatever build-win did; Mac and Linux are still required
-    if: ${{ !cancelled() && needs.build-mac.result == 'success' && needs.build-linux.result == 'success' }}
+    if: ${{ github.event_name == 'push' && !cancelled() && needs.build-mac.result == 'success' && needs.build-linux.result == 'success' }}
     outputs:
       windows: ${{ steps.win.outputs.uploaded }}
     steps:
@@ -311,7 +333,7 @@ jobs:
   update-latest-json:
     runs-on: ubuntu-latest
     needs: [upload-to-public-release] # waits for uploads to public repo
-    if: ${{ !cancelled() && needs.upload-to-public-release.result == 'success' }}
+    if: ${{ github.event_name == 'push' && !cancelled() && needs.upload-to-public-release.result == 'success' }}
     steps:
       - name: Checkout zstudio-site repo
         uses: actions/checkout@v4
