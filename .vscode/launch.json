@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    
+    {
+      "name": "Electron Main Process",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "${workspaceFolder}/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron",
+      "runtimeArgs": ["--inspect=9229"],
+      "args": [".", "--user-data-dir=${workspaceFolder}/.dev-user-data"],
+      "outputCapture": "std",
+      "windows": {
+        "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron.cmd"
+      },
+      "console": "integratedTerminal",
+      "preLaunchTask": "build-and-copy"
+    }
+  ]
+}

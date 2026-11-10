@@ -1,0 +1,832 @@
+[
+  {
+    "id": "main",
+    "type": "none",
+    "children": [
+      {
+        "id": "slotMachineRoot",
+        "type": "asset",
+        "children": [
+          {
+            "id": "bg",
+            "type": "fullScreen",
+            "children": [
+              {
+                "id": "bgInner",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "slotMachine",
+            "type": "asset",
+            "children": [
+              {
+                "id": "buttonsPanel",
+                "type": "asset",
+                "children": [
+                  {
+                    "id": "spinBTN",
+                    "type": "btn",
+                    "children": [
+                      {
+                        "id": "upState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "downState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "overState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "disabledState",
+                        "type": "asset",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "plusBTN",
+                    "type": "btn",
+                    "children": [
+                      {
+                        "id": "overState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "downState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "upState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "disabledState",
+                        "type": "asset",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "minusBTN",
+                    "type": "btn",
+                    "children": [
+                      {
+                        "id": "overState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "downState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "upState",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "disabledState",
+                        "type": "asset",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "paysBTN",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "machineMC",
+                "type": "asset",
+                "children": [
+                  {
+                    "id": "reelsBG",
+                    "type": "asset",
+                    "children": []
+                  },
+                  {
+                    "id": "pole4",
+                    "type": "asset",
+                    "children": []
+                  },
+                  {
+                    "id": "reelsContainerMC",
+                    "type": "asset",
+                    "children": [
+                      {
+                        "id": "reel1_layer1",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel2_layer1",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel3_layer1",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel4_layer1",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel5_layer1",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel1_layer2",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel2_layer2",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel3_layer2",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel4_layer2",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel5_layer2",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "darkLayerMC",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel1_layer3",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel2_layer3",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel3_layer3",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel4_layer3",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel5_layer3",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel1_layer4",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel2_layer4",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel3_layer4",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel4_layer4",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel5_layer4",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel1_layer5",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel2_layer5",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel3_layer5",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel4_layer5",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "reel5_layer5",
+                        "type": "asset",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "pole1",
+                    "type": "asset",
+                    "children": []
+                  },
+                  {
+                    "id": "pole3",
+                    "type": "asset",
+                    "children": []
+                  },
+                  {
+                    "id": "pole2",
+                    "type": "asset",
+                    "children": []
+                  },
+                  {
+                    "id": "messagesArea",
+                    "type": "asset",
+                    "children": [
+                      {
+                        "id": "signBG",
+                        "type": "asset",
+                        "children": []
+                      },
+                      {
+                        "id": "msgMC",
+                        "type": "asset",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "winPlacementMarkerMC",
+                    "type": "asset",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol8",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": []
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "skullWinAnim",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol7",
+        "type": "state",
+        "children": [
+          {
+            "id": "logo",
+            "type": "asset",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "symbol3",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": []
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "horseShoeWinAnim",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol2",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": []
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "cactusAnim",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol6",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": []
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "starWinAnim",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol5",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": []
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "diceWinAnim",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol1",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": []
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "cherryWinAnim",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol4",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": []
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "hatWinAnim",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol9",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": [
+              {
+                "id": "bgBox",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "girlImg",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "bgBox",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "girlImg",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "symbol10",
+        "type": "state",
+        "children": [
+          {
+            "id": "normal",
+            "type": "asset",
+            "children": [
+              {
+                "id": "bgBox",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "tntImg",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "win",
+            "type": "animation",
+            "children": [
+              {
+                "id": "bgBox",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "tntImg",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bigWin",
+        "type": "animation",
+        "children": [
+          {
+            "id": "labelContainer",
+            "type": "asset",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "highlight1x1",
+        "type": "asset",
+        "children": [
+          {
+            "id": "side2",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "side3",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "side4",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "side1",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "highlight1x2",
+        "type": "asset",
+        "children": [
+          {
+            "id": "corner1",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "corner2",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "corner3",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "corner4",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "corner5",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "corner6",
+            "type": "animation",
+            "children": [
+              {
+                "id": "spark1",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark2",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark3",
+                "type": "asset",
+                "children": []
+              },
+              {
+                "id": "spark4",
+                "type": "asset",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

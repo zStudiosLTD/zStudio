@@ -1,0 +1,364 @@
+name: Build and Upload Electron App
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  build-mac:
+    needs: test
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract version from tag
+        run: |
+          FULL_TAG=${GITHUB_REF#refs/tags/}
+          VERSION=${FULL_TAG#v}
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "FULL_TAG=$FULL_TAG" >> $GITHUB_ENV
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Decode and import Apple certificate
+        run: |
+          echo "${{ secrets.MAC_CERTIFICATE_P12_B64 }}" | base64 -d > certificate.p12
+          security create-keychain -p "" build.keychain
+          security import certificate.p12 -k build.keychain -P "${{ secrets.MAC_CERTIFICATE_PASSWORD }}" -T /usr/bin/codesign
+          security list-keychains -s build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "" build.keychain
+          security set-key-partition-list -S apple-tool:,apple: -s -k "" build.keychain
+
+      - name: Set up notarization environment
+        run: |
+          echo "APPLE_ID=${{ secrets.APPLE_ID }}" >> $GITHUB_ENV
+          echo "APPLE_APP_SPECIFIC_PASSWORD=${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}" >> $GITHUB_ENV
+
+      - name: Write build config from secrets
+        shell: bash
+        env:
+          GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
+          GA_API_SECRET: ${{ secrets.GA_API_SECRET }}
+        # Secrets stay out of the repo: these git-ignored files are bundled into the app.
+        run: |
+          node -e '
+            const fs = require("fs"), e = process.env;
+            if (e.GA_MEASUREMENT_ID && e.GA_API_SECRET)
+              fs.writeFileSync("assets/analytics.json", JSON.stringify({ measurement_id: e.GA_MEASUREMENT_ID, api_secret: e.GA_API_SECRET }));
+            else console.log("GA secrets not set: build will send no analytics");
+          '
+
+      - name: Mark official build
+        shell: bash
+        # Only builds from the official repository auto-update from zstudiosltd.com.
+        run: |
+          case "$GITHUB_REPOSITORY" in
+            zStudiosLTD/zStudio|yonnyzohar/zStudio|yonnyzohar/graphicsIDE) echo '{"official":true}' > assets/official.json ;;
+            *) echo "Not the official repository: this build will not auto-update" ;;
+          esac
+
+      - name: Run macOS build
+        run: npm run package-mac
+
+      - name: Rename DMG to fixed name before upload
+        run: |
+          dmg=$(find dist -name "*.dmg" | head -n 1)
+          echo "Renaming $dmg to dist/zStudio-latest.dmg"
+          cp "$dmg" dist/zStudio-latest.dmg
+
+      - name: Upload mac build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-build
+          path: dist/zStudio-latest.dmg
+
+  # Best effort: a failed Windows build must not block the Mac/Linux release.
+  # The release and latest-release.json fall back to the last Windows installer.
+  build-win:
+    needs: test
+    runs-on: windows-latest
+    continue-on-error: true
+    env:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract version from tag
+        shell: powershell
+        run: |
+          $fullTag = "${{ github.ref }}" -replace '^refs/tags/', ''
+          $version = $fullTag.TrimStart('v')
+          Add-Content -Path $env:GITHUB_ENV -Value "VERSION=$version"
+          Add-Content -Path $env:GITHUB_ENV -Value "FULL_TAG=$fullTag"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Write build config from secrets
+        shell: bash
+        env:
+          GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
+          GA_API_SECRET: ${{ secrets.GA_API_SECRET }}
+        # Secrets stay out of the repo: these git-ignored files are bundled into the app.
+        run: |
+          node -e '
+            const fs = require("fs"), e = process.env;
+            if (e.GA_MEASUREMENT_ID && e.GA_API_SECRET)
+              fs.writeFileSync("assets/analytics.json", JSON.stringify({ measurement_id: e.GA_MEASUREMENT_ID, api_secret: e.GA_API_SECRET }));
+            else console.log("GA secrets not set: build will send no analytics");
+          '
+
+      - name: Mark official build
+        shell: bash
+        # Only builds from the official repository auto-update from zstudiosltd.com.
+        run: |
+          case "$GITHUB_REPOSITORY" in
+            zStudiosLTD/zStudio|yonnyzohar/zStudio|yonnyzohar/graphicsIDE) echo '{"official":true}' > assets/official.json ;;
+            *) echo "Not the official repository: this build will not auto-update" ;;
+          esac
+
+      - name: Run Windows build
+        run: npm run package-win
+
+      - name: Rename EXE to fixed name before upload
+        shell: powershell
+        run: |
+          $exe = Get-ChildItem -Path dist -Filter "zStudio*.exe" |
+            Where-Object { $_.Extension -eq ".exe" -and $_.Name -notlike "*.blockmap" } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+
+          if ($exe) {
+            Write-Host "Copying $($exe.FullName) to dist\zStudio-latest.exe"
+            Copy-Item $exe.FullName -Destination "dist\zStudio-latest.exe" -Force
+          } else {
+            Write-Error "❌ Could not find a matching .exe file (excluding .blockmap) in dist"
+            Get-ChildItem -Path dist
+            exit 1
+          }
+
+      # Last step, so only a fully built installer is ever published. It is not code signed.
+      - name: Upload win build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: win-build
+          path: dist/zStudio-latest.exe
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract version from tag
+        run: |
+          FULL_TAG=${GITHUB_REF#refs/tags/}
+          VERSION=${FULL_TAG#v}
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "FULL_TAG=$FULL_TAG" >> $GITHUB_ENV
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Write build config from secrets
+        shell: bash
+        env:
+          GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
+          GA_API_SECRET: ${{ secrets.GA_API_SECRET }}
+        # Secrets stay out of the repo: these git-ignored files are bundled into the app.
+        run: |
+          node -e '
+            const fs = require("fs"), e = process.env;
+            if (e.GA_MEASUREMENT_ID && e.GA_API_SECRET)
+              fs.writeFileSync("assets/analytics.json", JSON.stringify({ measurement_id: e.GA_MEASUREMENT_ID, api_secret: e.GA_API_SECRET }));
+            else console.log("GA secrets not set: build will send no analytics");
+          '
+
+      - name: Mark official build
+        shell: bash
+        # Only builds from the official repository auto-update from zstudiosltd.com.
+        run: |
+          case "$GITHUB_REPOSITORY" in
+            zStudiosLTD/zStudio|yonnyzohar/zStudio|yonnyzohar/graphicsIDE) echo '{"official":true}' > assets/official.json ;;
+            *) echo "Not the official repository: this build will not auto-update" ;;
+          esac
+
+      - name: Run Linux build
+        run: npm run package-linux
+
+      - name: Rename AppImage to fixed name before upload
+        run: |
+          appimage=$(find dist -name "*.AppImage" | head -n 1)
+          echo "Renaming $appimage to dist/zStudio-latest.AppImage"
+          cp "$appimage" dist/zStudio-latest.AppImage
+
+      - name: Upload linux build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-build
+          path: dist/zStudio-latest.AppImage
+
+  upload-to-public-release:
+    runs-on: ubuntu-latest
+    needs: [build-mac, build-win, build-linux]
+    # Runs whatever build-win did; Mac and Linux are still required
+    if: ${{ !cancelled() && needs.build-mac.result == 'success' && needs.build-linux.result == 'success' }}
+    outputs:
+      windows: ${{ steps.win.outputs.uploaded }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download mac build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: mac-build
+          path: dist
+
+      - name: Download win build artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: win-build
+          path: dist
+
+      - name: Check for a Windows build
+        id: win
+        run: |
+          if [ -f dist/zStudio-latest.exe ]; then
+            echo "uploaded=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No Windows build this release — keeping the previous Windows installer"
+            echo "uploaded=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download linux build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-build
+          path: dist
+
+      - name: Install GitHub CLI
+        run: |
+          sudo apt update
+          sudo apt install gh -y
+
+      - name: Auth with GitHub CLI
+        env:
+          GH_TOKEN: ${{ secrets.ZSTUDIO_SITE_TOKEN }}
+        run: gh auth setup-git
+
+      - name: Upload files to release in public repo
+        env:
+          GH_TOKEN: ${{ secrets.ZSTUDIO_SITE_TOKEN }}
+        run: |
+          PUBLIC_REPO="yonnyzohar/zstudio-site"
+          FULL_TAG=${GITHUB_REF#refs/tags/}
+          RELEASE_TITLE="zStudio ${FULL_TAG}"
+
+          FILES=("dist/zStudio-latest.dmg" "dist/zStudio-latest.AppImage")
+          if [ -f dist/zStudio-latest.exe ]; then FILES+=("dist/zStudio-latest.exe"); fi
+
+          echo "Creating/updating release $FULL_TAG in $PUBLIC_REPO with: ${FILES[*]}"
+
+          # Check if the release already exists, then create or upload accordingly
+          if gh release view "$FULL_TAG" --repo "$PUBLIC_REPO" > /dev/null 2>&1; then
+            echo "Release $FULL_TAG already exists — uploading/overwriting assets"
+            gh release upload "$FULL_TAG" \
+              "${FILES[@]}" \
+              --repo "$PUBLIC_REPO" \
+              --clobber
+          else
+            echo "Release $FULL_TAG does not exist — creating it"
+            gh release create "$FULL_TAG" \
+              "${FILES[@]}" \
+              --repo "$PUBLIC_REPO" \
+              --title "$RELEASE_TITLE" \
+              --notes "Auto-uploaded from private repo"
+          fi
+
+  update-latest-json:
+    runs-on: ubuntu-latest
+    needs: [upload-to-public-release] # waits for uploads to public repo
+    if: ${{ !cancelled() && needs.upload-to-public-release.result == 'success' }}
+    steps:
+      - name: Checkout zstudio-site repo
+        uses: actions/checkout@v4
+        with:
+          repository: yonnyzohar/zstudio-site
+          token: ${{ secrets.ZSTUDIO_SITE_TOKEN }}
+          path: zstudio-site
+
+      - name: Create latest-release.json
+        env:
+          WINDOWS_UPLOADED: ${{ needs.upload-to-public-release.outputs.windows }}
+        run: |
+          FULL_TAG=${GITHUB_REF#refs/tags/}
+          TAG=${FULL_TAG#v}
+
+          echo "Creating latest-release.json with tag $TAG"
+
+          # The Windows build is best effort: when it didn't make this release, carry the
+          # last Windows installer (and the version it was built from) forward.
+          JSON=zstudio-site/latest-release.json
+          if [ "$WINDOWS_UPLOADED" = "true" ]; then
+            WIN_URL="https://github.com/yonnyzohar/zstudio-site/releases/download/$FULL_TAG/zStudio-latest.exe"
+            WIN_VERSION="$TAG"
+          else
+            WIN_URL=$(jq -r '.windows // empty' "$JSON")
+            WIN_VERSION=$(jq -r '.windowsVersion // .version // empty' "$JSON")
+          fi
+
+          jq -n \
+            --arg version "$TAG" \
+            --arg windows "$WIN_URL" \
+            --arg windowsVersion "$WIN_VERSION" \
+            --arg mac "https://github.com/yonnyzohar/zstudio-site/releases/download/$FULL_TAG/zStudio-latest.dmg" \
+            --arg linux "https://github.com/yonnyzohar/zstudio-site/releases/download/$FULL_TAG/zStudio-latest.AppImage" \
+            '{version: $version, windows: $windows, windowsVersion: $windowsVersion, mac: $mac, linux: $linux}' > "$JSON"
+
+          cat "$JSON"
+
+      - name: Commit and push latest-release.json
+        working-directory: zstudio-site
+        run: |
+          git config user.email "github-actions@github.com"
+          git config user.name "GitHub Actions"
+          git add latest-release.json
+          if git diff --staged --quiet; then
+            echo "No changes to latest-release.json, skipping commit"
+          else
+            git commit -m "Update latest-release.json for $FULL_TAG"
+            git push origin main
+          fi

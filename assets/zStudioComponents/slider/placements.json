@@ -1,0 +1,402 @@
+{
+  "resolution": {
+    "x": 1136,
+    "y": 640
+  },
+  "animTracks": {},
+  "stage": {
+    "children": [
+      {
+        "type": "slider",
+        "name": "ExampleSlider",
+        "template": true,
+        "guide": false,
+        "instanceName": "instance_94ba",
+        "filters": {},
+        "portrait": {
+          "x": 131,
+          "y": 197,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "landscape": {
+          "x": 131,
+          "y": 197,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      }
+    ],
+    "type": "Container",
+    "name": "stage"
+  },
+  "templates": {
+    "ExampleSlider": {
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleSliderTrack",
+          "template": true,
+          "guide": false,
+          "instanceName": "track",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "type": "btn",
+          "name": "ExampleSliderHandle",
+          "guide": false,
+          "template": true,
+          "instanceName": "handle",
+          "filters": {}
+        }
+      ],
+      "type": "slider",
+      "name": "ExampleSlider"
+    },
+    "ExampleSliderTrack": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleSliderTrack_IMG",
+          "width": 469,
+          "height": 10,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/slider_line_bg.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleSliderTrack"
+    },
+    "ExampleSliderHandle": {
+      "type": "btn",
+      "name": "ExampleSliderHandle",
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleSliderDisabledBTN",
+          "template": true,
+          "guide": false,
+          "instanceName": "disabledState",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 35,
+            "pivotY": 34,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 35,
+            "pivotY": 34,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleSliderOverBTN",
+          "template": true,
+          "guide": false,
+          "instanceName": "overState",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 34,
+            "pivotY": 33,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 34,
+            "pivotY": 33,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleSliderBTNDownState",
+          "template": true,
+          "guide": false,
+          "instanceName": "downState",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 35,
+            "pivotY": 34,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 35,
+            "pivotY": 34,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleSliderUpBTN",
+          "template": true,
+          "guide": false,
+          "instanceName": "upState",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 35,
+            "pivotY": 34,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 35,
+            "pivotY": 34,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    "ExampleSliderBTNDownState": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleSliderBTNDownState_IMG",
+          "width": 70,
+          "height": 68,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/slider_btn_pressed.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleSliderBTNDownState"
+    },
+    "ExampleSliderOverBTN": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleSliderOverBTN_IMG",
+          "width": 68,
+          "height": 66,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/slider_btn_focused.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleSliderOverBTN"
+    },
+    "ExampleSliderUpBTN": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleSliderUpBTN_IMG",
+          "width": 70,
+          "height": 68,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/slider_btn_normal.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleSliderUpBTN"
+    },
+    "ExampleSliderDisabledBTN": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleSliderDisabledBTN_IMG",
+          "width": 70,
+          "height": 68,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/slider_btn_disabled.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleSliderDisabledBTN"
+    }
+  },
+  "fonts": [],
+  "fps": 60,
+  "cuePoints": {},
+  "atlas": false,
+  "stageColor": 3621201
+}

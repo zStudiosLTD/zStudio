@@ -1,0 +1,92 @@
+{
+  "resolution": {
+    "x": 1136,
+    "y": 640
+  },
+  "animTracks": {},
+  "stage": {
+    "children": [
+      {
+        "type": "asset",
+        "editorOnly": false,
+        "name": "Templatep1od",
+        "template": true,
+        "guide": false,
+        "instanceName": "instance_rqta",
+        "filters": {},
+        "portrait": {
+          "x": 181,
+          "y": 342,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "landscape": {
+          "x": 552,
+          "y": 268,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "playOnStart": false,
+        "looping": true
+      }
+    ],
+    "type": "Container",
+    "name": "stage"
+  },
+  "templates": {
+    "Templatep1od": {
+      "children": [
+        {
+          "type": "animatedSprite",
+          "name": "frame_01_anim",
+          "framePaths": [
+            "images/frame_01.png",
+            "images/frame_02.png",
+            "images/frame_03.png",
+            "images/frame_04.png",
+            "images/frame_05.png",
+            "images/frame_06.png",
+            "images/frame_07.png",
+            "images/frame_08.png",
+            "images/frame_09.png",
+            "images/frame_10.png",
+            "images/frame_11.png",
+            "images/frame_12.png"
+          ],
+          "fps": 12,
+          "x": 0,
+          "y": 0,
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "Templatep1od"
+    }
+  },
+  "fonts": [],
+  "fps": 60,
+  "cuePoints": {},
+  "atlas": false,
+  "stageColor": 4868682,
+  "exportFormat": "png"
+}

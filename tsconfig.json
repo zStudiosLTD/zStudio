@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "moduleResolution": "node16",
+      "target": "es2016",                               
+      "module": "Node16",
+        "strict": true,
+        "esModuleInterop": true,
+        "outDir": "./bin",
+        "rootDir": "./src",
+        "sourceMap": true,
+        "downlevelIteration": true,
+        // other options
+        "lib": ["es2015", "dom"],
+        "skipLibCheck": true,
+        
+    },
+    "include": ["src"],
+    "exclude": ["src/**/*.test.ts", "src/test-utils"]
+}

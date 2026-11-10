@@ -1,0 +1,92 @@
+/**
+ * zStudio Design Tokens
+ * ─────────────────────────────────────────────────────────────────────────
+ * Single source of truth for the entire app colour scheme.
+ * Palette derived from the zStudio website (zstudio-site).
+ *
+ * HOW TO CHANGE THE THEME:
+ *   1. Edit the :root values in THIS file → all HTML pages update automatically.
+ *   2. Update the matching hex values in src/utils/StyleUtils.ts
+ *      (DefaultTheme enum) → all PIXI canvas panels update automatically.
+ *
+ *  CSS variable           PIXI enum token           Hex
+ *  ─────────────────────  ────────────────────────  ─────────
+ *  --bg                   AppBGColor                #0D0D0D
+ *  --surface              SurfaceColor              #1A1A1A
+ *  --surface-raised       PanelBGColor              #242424
+ *  --surface-overlay      OverlayColor              #1F1F1F
+ *  --surface-input        InputBGColor              #1E1E1E
+ *  --surface-focus        InputBGFocused            #282828
+ *  --surface-disabled     InputBGDisabled           #161616
+ *  --topbar               PanelTopBarColor          #111111
+ *  --border               PanelOutlineColor         #444444
+ *  --border-subtle        BorderSubtle              #333333
+ *  --border-input         InputBorderColor          #3D3D3D
+ *  --accent               AccentColor               #FBBB1A
+ *  --accent-hover         AccentHoverColor          #E5A800
+ *  --accent-light         AccentLightColor          #FECC44
+ *  --accent-lighter       ContainerColor            #FFE08A
+ *  --text                 TextColor                 #E8E8E8
+ *  --text-muted           MutedTextColor            #AAAAAA
+ *  --text-subtle          SubtleTextColor           #888888
+ *  --text-faint           FaintTextColor            #666666
+ *  --text-dim             DimTextColor              #5E5E5E
+ *  --text-ghost           GhostTextColor            #404040
+ *  --red                  RedColor                  #F43F5E
+ *  --amber                SpriteColor               #FBBB1A
+ *  --green                BrightGreen / SlotDrop    #34D399
+ * ─────────────────────────────────────────────────────────────────────────
+ */
+
+:root {
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+  --bg:                #0D0D0D;   /* root window background                  */
+  --surface:           #1A1A1A;   /* tab bar, sidebars, panel chrome          */
+  --surface-raised:    #242424;   /* panel body, cards, tiles                 */
+  --surface-overlay:   #1F1F1F;   /* modals, popovers                         */
+  --surface-input:     #1E1E1E;   /* text-input default background            */
+  --surface-focus:     #282828;   /* text-input focused background            */
+  --surface-disabled:  #161616;   /* text-input disabled background           */
+  --topbar:            #111111;   /* darkest — panel title bars               */
+  --surface-scrim:     rgba(0, 0, 0, 0.72);   /* modal backdrop                */
+
+  /* ── Borders ──────────────────────────────────────────────────────────── */
+  --border:            #444444;   /* standard divider / panel outline         */
+  --border-subtle:     #333333;   /* very faint footer dividers               */
+  --border-input:      #3D3D3D;   /* input field default border               */
+
+  /* ── Accent — Golden Yellow ───────────────────────────────────────────── */
+  --accent:            #FBBB1A;   /* brand color (headings, logo, links)      */
+  --accent-hover:      #E5A800;   /* brand hover                              */
+  --accent-light:      #FECC44;   /* lighter brand — headings, logo           */
+  --accent-lighter:    #FFE08A;   /* selected text, link :hover               */
+  --accent-dim-bg:     rgba(251, 187, 26, 0.06);  /* tab hover background     */
+  --accent-soft-bg:    rgba(251, 187, 26, 0.10);  /* sidebar link hover bg    */
+  --accent-glow:       rgba(251, 187, 26, 0.15);  /* focus ring shadow        */
+  --accent-shadow:     rgba(251, 187, 26, 0.20);  /* card hover shadow        */
+
+  /* ── Button — site a.button palette ──────────────────────────────────── */
+  --btn-bg:            #007ACC;   /* site primary button background           */
+  --btn-bg-hover:      #005FA3;   /* site button :hover                       */
+  --btn-text:          #FFFFFF;   /* button label text                        */
+
+  /* ── Text ─────────────────────────────────────────────────────────────── */
+  --text:              #E8E8E8;   /* primary body text                        */
+  --text-muted:        #AAAAAA;   /* secondary / sidebar labels               */
+  --text-subtle:       #888888;   /* section headings, captions               */
+  --text-faint:        #666666;   /* footer, metadata                         */
+  --text-dim:          #5E5E5E;   /* inactive tab labels                      */
+  --text-ghost:        #404040;   /* invisible-until-hover close buttons      */
+  --text-selected:     #FFE08A;   /* selected / active highlight text         */
+
+  /* ── Semantic ─────────────────────────────────────────────────────────── */
+  --red:               #F43F5E;   /* errors, close/delete actions             */
+  --amber:             #FBBB1A;   /* warnings, sprite indicators, timeline    */
+  --green:             #34D399;   /* success, slot drop target                */
+
+  /* ── Typography ───────────────────────────────────────────────────────── */
+  --font:    -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --font-size:         13px;
+  --font-size-sm:      11px;
+  --font-size-xs:      10px;
+}

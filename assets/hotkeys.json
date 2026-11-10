@@ -1,0 +1,36 @@
+{
+    "Asset Interaction":{
+        "Hold Spacebar": "to drag stage",
+        "Hold z": "to rotate assets with mouse", 
+        "Hold x": "to change an asset's pivot point with the mouse",
+        "Cmd/Ctrl + z": "to undo",
+        "Cmd/Ctrl + Shift + z": "to redo",
+        "Cmd/Ctrl + c": "to copy selected assets (instantiate & transform)",
+        "Cmd/Ctrl + d": "to duplicate templated assets",
+        "Cmd/Ctrl + b": "to break selected assets",
+        "Cmd/Ctrl + v": "to paste copied assets",
+        "Cmd/Ctrl + x": "to cut selected assets",
+        "Cmd/Ctrl + [": "to lower selected asset index",
+        "Cmd/Ctrl + ]": "to raise selected asset index",
+        "Delete": "to delete selected assets",
+        "Hold c & use arrows": "to change selected asset scaling",
+        "Arrow keys": "to move selected assets",
+        "Hold Shift & use arrow": "keys to move selected assets faster",
+        "Press Enter": "to confirm changes",
+        "Hold Shift when selecting": "to add to selection",
+        "Hold Shift when scaling": "for uniform scale",
+        "Hold Shift when dragging": "to lock movement to a single axis"
+    },
+    "Hierarchy Panel":{
+        "Hold and Drag": "to move asset between parents",
+        "Hold Shift and select": "to select multiple assets",
+        "Hold Shift while dragging": "to move multiple assets between parents"
+    },
+    "Animation Panel":{
+       "Press Enter": "To play / pause animation preview",
+       "Press 6" : "To add keyframe",
+       "Press 5" : "To add frame",
+       "Press 4" : "To delete keyframe / frame",
+       "Press Spacebar" : "To toggle between editing all rows or a single row"
+    }
+}
