@@ -8,9 +8,10 @@
 # every author of the pull request has signed.
 #
 # One-off setup at launch:
-#   1. Create the branch: git push origin $(git hash-object -t tree /dev/null):refs/heads/cla-signatures
-#      (or any empty branch named cla-signatures).
-#   2. Settings → Branches → protect `main` and require the "CLAAssistant" status check.
+#   1. Create an empty branch for the signatures:
+#      git push origin $(git commit-tree $(git hash-object -t tree /dev/null) -m "CLA signatures"):refs/heads/cla-signatures
+#   2. Once the repo is public: Settings → Rules → Rulesets → protect `main` and require the
+#      "CLAAssistant" status check (the check must have run once to appear in the list).
 #
 # pull_request_target runs with this repo's token but never checks out the pull request's
 # code, so untrusted code from forks is never executed here.
