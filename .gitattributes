@@ -1,0 +1,6 @@
+# Treat all files inside the bundled AIR packages as binary so Git never
+# converts line endings (LF → CRLF on Windows checkout). Adobe AIR verifies
+# the integrity of every file in the package; any byte change breaks the
+# license/signature check with "invalid license or package modified" error.
+assets/tools/FlashToOutput_win/**  binary
+assets/tools/FlashToOutput.app/**  binary

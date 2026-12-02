@@ -1,0 +1,8 @@
+[
+    {
+        "key": "aiGeneration",
+        "icon": "☁️",
+        "label": "Cloud AI chat & image generation",
+        "desc": "Built-in AI chat and cloud image models (Leonardo, Flux, GPT Image, Gemini). Pay as you go with credits."
+    }
+]

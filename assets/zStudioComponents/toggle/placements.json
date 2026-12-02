@@ -1,0 +1,176 @@
+{
+  "resolution": {
+    "x": 1136,
+    "y": 640
+  },
+  "animTracks": {},
+  "stage": {
+    "children": [
+      {
+        "type": "toggle",
+        "name": "ExampleToggleTemplate",
+        "template": true,
+        "guide": false,
+        "instanceName": "exampleToggle",
+        "filters": {},
+        "portrait": {
+          "x": 300.48,
+          "y": 119.89,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "landscape": {
+          "x": 301.4,
+          "y": 119.89,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      }
+    ],
+    "type": "Container",
+    "name": "stage"
+  },
+  "templates": {
+    "ExampleToggleTemplate": {
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleToggleOffState",
+          "template": true,
+          "guide": false,
+          "instanceName": "offState",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleToggleOnState",
+          "template": true,
+          "guide": false,
+          "instanceName": "onState",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ],
+      "type": "toggle",
+      "name": "ExampleToggleTemplate"
+    },
+    "ExampleToggleOffState": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleToggleOffState_IMG",
+          "width": 474,
+          "height": 249,
+          "x": 0,
+          "y": 0,
+          "filePath": "images/toggleB.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleToggleOffState"
+    },
+    "ExampleToggleOnState": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleToggleOnState_IMG",
+          "width": 474,
+          "height": 249,
+          "x": 0,
+          "y": 0,
+          "filePath": "images/toggleA.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleToggleOnState"
+    }
+  },
+  "fonts": [],
+  "fps": 60,
+  "cuePoints": {}
+}

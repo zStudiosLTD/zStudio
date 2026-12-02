@@ -1,0 +1,348 @@
+{
+  "resolution": {
+    "x": 1136,
+    "y": 640
+  },
+  "animTracks": {},
+  "stage": {
+    "children": [
+      {
+        "type": "scrollBar",
+        "name": "ExampleScrollTemplate",
+        "template": true,
+        "guide": false,
+        "instanceName": "scrollView",
+        "filters": {},
+        "portrait": {
+          "x": 13.03,
+          "y": 14.34,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "landscape": {
+          "x": 24.13,
+          "y": 15.94,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      }
+    ],
+    "type": "Container",
+    "name": "stage"
+  },
+  "templates": {
+    "ExampleScrollTemplate": {
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleScrollContentTemplate",
+          "template": true,
+          "guide": false,
+          "instanceName": "scrollContent",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 4.87,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 4.87,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleScrollBarTemplateInner",
+          "template": true,
+          "guide": false,
+          "instanceName": "scrollBar",
+          "filters": {},
+          "portrait": {
+            "x": 420,
+            "y": -1.06,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 420,
+            "y": -1.06,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleScrollBeedTemplate",
+          "template": true,
+          "guide": false,
+          "instanceName": "beed",
+          "filters": {},
+          "portrait": {
+            "x": 420,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 0.67,
+            "scaleY": 0.67,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 420,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 0.67,
+            "scaleY": 0.67,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ],
+      "type": "scrollBar",
+      "name": "ExampleScrollTemplate"
+    },
+    "ExampleScrollContentTemplate": {
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleText",
+          "template": true,
+          "guide": false,
+          "instanceName": "myText",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1.31,
+            "scaleY": 1.31,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1.31,
+            "scaleY": 1.31,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleScrollContentTemplate"
+    },
+    "ExampleText": {
+      "children": [
+        {
+          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.\n in dignissim nulla. Aliquam erat volutpat. Suspendisse nunc diam, \n facilisis in libero euismod, pretium pellentesque neque. \n Aliquam vehicula nibh ligula, vel auctor eros bibendum eu. \n Nullam elementum laoreet tempor. Sed posuere, quam sit amet \n ultrices convallis, metus neque tristique dui, \n vitae viverra eros felis rhoncus justo. In magna metus, \n tincidunt eu est a, tincidunt imperdiet tellus. Nulla ultrices, \n ipsum vel cursus mollis, augue metus fermentum ligula, in maximus \n purus sem vitae lorem. Etiam sed diam sem. Duis efficitur neque sit \n amet enim malesuada, non suscipit diam tristique. Etiam iaculis \n elementum justo, vel auctor elit faucibus at. Nulla bibendum urna laoreet sapien mollis, a ullamcorper nibh pretium.Lorem ipsum dolor sit amet, consectetur adipiscing elit.\n in dignissim nulla. Aliquam erat volutpat. Suspendisse nunc diam, \n facilisis in libero euismod, pretium pellentesque neque. \n Aliquam vehicula nibh ligula, vel auctor eros bibendum eu. \n Nullam elementum laoreet tempor. Sed posuere, quam sit amet \n ultrices convallis, metus neque tristique dui, \n vitae viverra eros felis rhoncus justo. In magna metus, \n tincidunt eu est a, tincidunt imperdiet tellus. Nulla ultrices, \n ipsum vel cursus mollis, augue metus fermentum ligula, in maximus \n purus sem vitae lorem. Etiam sed diam sem. Duis efficitur neque sit \n amet enim malesuada, non suscipit diam tristique. Etiam iaculis \n elementum justo, vel auctor elit faucibus at. Nulla bibendum urna laoreet sapien mollis, a ullamcorper nibh pretium.Lorem ipsum dolor sit amet, consectetur adipiscing elit.\n in dignissim nulla. Aliquam erat volutpat. Suspendisse nunc diam, \n facilisis in libero euismod, pretium pellentesque neque. \n Aliquam vehicula nibh ligula, vel auctor eros bibendum eu. \n Nullam elementum laoreet tempor. Sed posuere, quam sit amet \n ultrices convallis, metus neque tristique dui, \n vitae viverra eros felis rhoncus justo. In magna metus.",
+          "type": "textField",
+          "name": "label",
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "width": 310,
+          "height": 2869,
+          "alpha": 1,
+          "size": 16,
+          "color": "#ffffff",
+          "align": "left",
+          "fontName": "Arial",
+          "z": 1,
+          "stroke": "#000000",
+          "strokeThickness": 0,
+          "wordWrap": true,
+          "wordWrapWidth": 310.69,
+          "breakWords": false,
+          "leading": 0,
+          "letterSpacing": 0,
+          "padding": 0,
+          "textAnchorX": 0,
+          "textAnchorY": 0,
+          "fontWeight": "bold",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleText"
+    },
+    "ExampleScrollBarTemplateInner": {
+      "children": [
+        {
+          "type": "9slice",
+          "name": "ExampleScrollBarTemplateInner_9S",
+          "width": 10,
+          "height": 600,
+          "origWidth": 10,
+          "origHeight": 369,
+          "x": 0,
+          "y": 0,
+          "filePath": "images/scroll_bar_btn_focused.png",
+          "filters": {},
+          "left": 20,
+          "right": 20,
+          "top": 20,
+          "bottom": 20,
+          "portrait": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorType": "none",
+            "anchorPercentage": {
+              "x": 0,
+              "y": 0
+            },
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            },
+            "width": 10,
+            "height": 1000
+          },
+          "landscape": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorType": "none",
+            "anchorPercentage": {
+              "x": 0,
+              "y": 0
+            },
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            },
+            "width": 10,
+            "height": 600
+          }
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleScrollBarTemplateInner"
+    },
+    "ExampleScrollBeedTemplate": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleScrollBeedTemplate_IMG",
+          "width": 15,
+          "height": 112,
+          "x": 0,
+          "y": 0,
+          "filePath": "images/scroll_bar_btn_disabled.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleScrollBeedTemplate"
+    }
+  },
+  "fonts": [],
+  "fps": 60,
+  "cuePoints": {}
+}

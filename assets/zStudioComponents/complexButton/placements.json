@@ -1,0 +1,817 @@
+{
+  "resolution": {
+    "x": 1136,
+    "y": 640
+  },
+  "animTracks": {},
+  "stage": {
+    "children": [
+      {
+        "portrait": {
+          "x": 231,
+          "y": 110,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "landscape": {
+          "x": 231.8,
+          "y": 110.93,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "alpha": 1,
+          "pivotX": 0,
+          "pivotY": 0,
+          "visible": true,
+          "isAnchored": false,
+          "anchorLocalPercentage": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "type": "btn",
+        "name": "ExampleComplexBTNTemplate",
+        "guide": false,
+        "template": true,
+        "instanceName": "exampleComplexBTN",
+        "filters": {}
+      }
+    ],
+    "type": "Container",
+    "name": "stage"
+  },
+  "templates": {
+    "ExampleComplexBTNTemplate": {
+      "type": "btn",
+      "name": "ExampleComplexBTNTemplate",
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNDisabledState",
+          "template": true,
+          "guide": false,
+          "instanceName": "disabledState",
+          "filters": {},
+          "portrait": {
+            "x": -2,
+            "y": -1,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 79.23500037193298,
+            "pivotY": 38.42500150203705,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": -2,
+            "y": -1,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 79.23500037193298,
+            "pivotY": 38.42500150203705,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNOverState",
+          "template": true,
+          "guide": false,
+          "instanceName": "overState",
+          "filters": {},
+          "portrait": {
+            "x": -3,
+            "y": -1,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 81.37085723876953,
+            "pivotY": 40.15541076660156,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": -3,
+            "y": -1,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 81.37085723876953,
+            "pivotY": 40.15541076660156,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNDownState",
+          "template": true,
+          "guide": false,
+          "instanceName": "downState",
+          "filters": {},
+          "portrait": {
+            "x": 0,
+            "y": -3,
+            "rotation": 0,
+            "scaleX": 0.93,
+            "scaleY": 0.93,
+            "alpha": 1,
+            "pivotX": 80.55999827384949,
+            "pivotY": 38.42500138282776,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 0,
+            "y": -3,
+            "rotation": 0,
+            "scaleX": 0.93,
+            "scaleY": 0.93,
+            "alpha": 1,
+            "pivotX": 80.55999827384949,
+            "pivotY": 38.42500138282776,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNUpState",
+          "template": true,
+          "guide": false,
+          "instanceName": "upState",
+          "filters": {},
+          "portrait": {
+            "x": -2,
+            "y": -1,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 80.55999875068665,
+            "pivotY": 38.42500150203705,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": -2,
+            "y": -1,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 80.55999875068665,
+            "pivotY": 38.42500150203705,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    "ExampleComplexBTNDisabledState": {
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNDisabledStateBG",
+          "template": true,
+          "guide": false,
+          "instanceName": "bg",
+          "filters": {},
+          "portrait": {
+            "x": 78,
+            "y": 38,
+            "rotation": 0,
+            "scaleX": 0.53,
+            "scaleY": 0.53,
+            "alpha": 1,
+            "pivotX": 149.5,
+            "pivotY": 72.5,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 78,
+            "y": 38,
+            "rotation": 0,
+            "scaleX": 0.53,
+            "scaleY": 0.53,
+            "alpha": 1,
+            "pivotX": 149.5,
+            "pivotY": 72.5,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNLabelDisabled",
+          "template": true,
+          "guide": false,
+          "instanceName": "labelContainer",
+          "filters": {},
+          "portrait": {
+            "x": 79,
+            "y": 37,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 79,
+            "y": 37,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNDisabledState"
+    },
+    "ExampleComplexBTNDisabledStateBG": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleComplexBTNDisabledStateBG_IMG",
+          "width": 299,
+          "height": 145,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/button_disabled.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNDisabledStateBG"
+    },
+    "ExampleComplexBTNLabelDisabled": {
+      "children": [
+        {
+          "text": "DISABLED!",
+          "type": "textField",
+          "name": "label",
+          "x": -1.45,
+          "y": 1.45,
+          "rotation": 0,
+          "width": 138.92,
+          "height": 40.92,
+          "alpha": 1,
+          "size": 25,
+          "align": "center",
+          "fontName": "Adelle Sans Devanagari",
+          "z": 1,
+          "stroke": "#550202",
+          "strokeThickness": 5,
+          "wordWrap": false,
+          "wordWrapWidth": 100,
+          "breakWords": false,
+          "leading": 0,
+          "letterSpacing": 1.07,
+          "padding": 2.04,
+          "textAnchorX": 0.5,
+          "textAnchorY": 0.5,
+          "lineHeight": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "lineJoin": "miter",
+          "fontWeight": "Normal",
+          "dropShadow": false,
+          "dropShadowAngle": 0,
+          "dropShadowBlur": 4,
+          "dropShadowColor": "#1a1919",
+          "dropShadowDistance": 5,
+          "fillType": "solid",
+          "filters": {},
+          "color": "#ffffff"
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNLabelDisabled"
+    },
+    "ExampleComplexBTNUpState": {
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNUpStateBG",
+          "template": true,
+          "guide": false,
+          "instanceName": "bg",
+          "filters": {},
+          "portrait": {
+            "x": 80,
+            "y": 37,
+            "rotation": 0,
+            "scaleX": 0.53,
+            "scaleY": 0.53,
+            "alpha": 1,
+            "pivotX": 152,
+            "pivotY": 72.5,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 80,
+            "y": 37,
+            "rotation": 0,
+            "scaleX": 0.53,
+            "scaleY": 0.53,
+            "alpha": 1,
+            "pivotX": 152,
+            "pivotY": 72.5,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNTextUp",
+          "template": true,
+          "guide": false,
+          "instanceName": "labelContainer",
+          "filters": {},
+          "portrait": {
+            "x": 82,
+            "y": 36,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 82,
+            "y": 36,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNUpState"
+    },
+    "ExampleComplexBTNUpStateBG": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleComplexBTNUpStateBG_IMG",
+          "width": 304,
+          "height": 145,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/button.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNUpStateBG"
+    },
+    "ExampleComplexBTNTextUp": {
+      "children": [
+        {
+          "text": "CLICK ME",
+          "type": "textField",
+          "name": "label",
+          "x": -1.45,
+          "y": 1.45,
+          "rotation": 0,
+          "width": 147.92,
+          "height": 41.92,
+          "alpha": 1,
+          "size": 30,
+          "align": "center",
+          "fontName": "Adelle Sans Devanagari",
+          "z": 1,
+          "stroke": "#000000",
+          "strokeThickness": 3,
+          "wordWrap": false,
+          "wordWrapWidth": 100,
+          "breakWords": false,
+          "leading": 0,
+          "letterSpacing": 1.07,
+          "padding": 2.04,
+          "textAnchorX": 0.5,
+          "textAnchorY": 0.5,
+          "lineHeight": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "lineJoin": "miter",
+          "fontWeight": "Normal",
+          "dropShadow": false,
+          "dropShadowAngle": 0,
+          "dropShadowBlur": 4,
+          "dropShadowColor": "#1a1919",
+          "dropShadowDistance": 5,
+          "fillType": "solid",
+          "filters": {},
+          "color": "#ffffff"
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNTextUp"
+    },
+    "ExampleComplexBTNDownState": {
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNDownStateBG",
+          "template": true,
+          "guide": false,
+          "instanceName": "bg",
+          "filters": {},
+          "portrait": {
+            "x": 81,
+            "y": 38,
+            "rotation": 0,
+            "scaleX": 0.53,
+            "scaleY": 0.53,
+            "alpha": 1,
+            "pivotX": 157.9,
+            "pivotY": 70.3,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 81,
+            "y": 38,
+            "rotation": 0,
+            "scaleX": 0.53,
+            "scaleY": 0.53,
+            "alpha": 1,
+            "pivotX": 157.9,
+            "pivotY": 70.3,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNTextDown",
+          "template": true,
+          "guide": false,
+          "instanceName": "labelContainer",
+          "filters": {},
+          "portrait": {
+            "x": 80,
+            "y": 38,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 80,
+            "y": 38,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNDownState"
+    },
+    "ExampleComplexBTNDownStateBG": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleComplexBTNDownStateBG_IMG",
+          "width": 304,
+          "height": 145,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/button.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNDownStateBG"
+    },
+    "ExampleComplexBTNTextDown": {
+      "children": [
+        {
+          "text": "DOWN",
+          "type": "textField",
+          "name": "label",
+          "x": -1.45,
+          "y": 1.45,
+          "rotation": 0,
+          "width": 101.92,
+          "height": 45.92,
+          "alpha": 1,
+          "size": 30,
+          "align": "center",
+          "fontName": "Adelle Sans Devanagari",
+          "z": 1,
+          "stroke": "#c11a1a",
+          "strokeThickness": 5,
+          "wordWrap": false,
+          "wordWrapWidth": 100,
+          "breakWords": false,
+          "leading": 0,
+          "letterSpacing": 1.07,
+          "padding": 2.04,
+          "textAnchorX": 0.5,
+          "textAnchorY": 0.5,
+          "lineHeight": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "lineJoin": "miter",
+          "fontWeight": "Normal",
+          "dropShadow": false,
+          "dropShadowAngle": 0,
+          "dropShadowBlur": 4,
+          "dropShadowColor": "#1a1919",
+          "dropShadowDistance": 5,
+          "fillType": "solid",
+          "filters": {},
+          "color": "#ffea05"
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNTextDown"
+    },
+    "ExampleComplexBTNOverState": {
+      "children": [
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNHoverStateBG",
+          "template": true,
+          "guide": false,
+          "instanceName": "bg",
+          "filters": {},
+          "portrait": {
+            "x": 81,
+            "y": 40,
+            "rotation": 3.14,
+            "scaleX": 0.53,
+            "scaleY": 0.53,
+            "alpha": 1,
+            "pivotX": 152,
+            "pivotY": 72.5,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 81,
+            "y": 40,
+            "rotation": 3.14,
+            "scaleX": 0.53,
+            "scaleY": 0.53,
+            "alpha": 1,
+            "pivotX": 152,
+            "pivotY": 72.5,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "type": "asset",
+          "name": "ExampleComplexBTNTextOver",
+          "template": true,
+          "guide": false,
+          "instanceName": "labelContainer",
+          "filters": {},
+          "portrait": {
+            "x": 81,
+            "y": 40,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "landscape": {
+            "x": 81,
+            "y": 40,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "alpha": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "visible": true,
+            "isAnchored": false,
+            "anchorLocalPercentage": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNOverState"
+    },
+    "ExampleComplexBTNHoverStateBG": {
+      "children": [
+        {
+          "type": "img",
+          "name": "ExampleComplexBTNHoverStateBG_IMG",
+          "width": 304,
+          "height": 145,
+          "x": 0,
+          "y": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "filePath": "images/button.png",
+          "filters": {}
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNHoverStateBG"
+    },
+    "ExampleComplexBTNTextOver": {
+      "children": [
+        {
+          "text": "OVER",
+          "type": "textField",
+          "name": "label",
+          "x": -1.45,
+          "y": 1.45,
+          "rotation": 0,
+          "width": 112.92,
+          "height": 41.92,
+          "alpha": 1,
+          "size": 30,
+          "align": "center",
+          "fontName": "Adelle Sans Devanagari",
+          "z": 1,
+          "stroke": "#000000",
+          "strokeThickness": 3,
+          "wordWrap": false,
+          "wordWrapWidth": 100,
+          "breakWords": false,
+          "leading": 0,
+          "letterSpacing": 10.3,
+          "padding": 2.04,
+          "textAnchorX": 0.5,
+          "textAnchorY": 0.5,
+          "lineHeight": 0,
+          "pivotX": 0,
+          "pivotY": 0,
+          "lineJoin": "miter",
+          "fontWeight": "Bold",
+          "dropShadow": false,
+          "dropShadowAngle": 0,
+          "dropShadowBlur": 4,
+          "dropShadowColor": "#1a1919",
+          "dropShadowDistance": 5,
+          "fillType": "solid",
+          "filters": {},
+          "color": "#ffffff"
+        }
+      ],
+      "type": "asset",
+      "name": "ExampleComplexBTNTextOver"
+    }
+  },
+  "fonts": [],
+  "fps": 60,
+  "cuePoints": {},
+  "atlas": false
+}

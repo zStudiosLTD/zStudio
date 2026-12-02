@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>zStudio</title>
+    <link rel="stylesheet" href="assets/theme.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg);
+            font-family: var(--font);
+            font-size: var(--font-size);
+            color: var(--text);
+        }
+
+        /* ── Tab bar ────────────────────────────────────────── */
+        #tab-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            background: var(--surface);
+            padding: 7px 10px 0;
+            border-bottom: 1px solid var(--border);
+            min-height: 40px;
+            flex-shrink: 0;
+        }
+        .controls {
+            display: flex;
+            gap: 1px;
+            flex: 1;
+            min-width: 0;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            align-items: flex-end;
+            scrollbar-width: none;
+        }
+        .controls::-webkit-scrollbar { display: none; }
+
+        /* Shown only while the tabs are wider than the bar */
+        .tab-scroll {
+            flex-shrink: 0;
+            width: 22px;
+            height: 33px;
+            padding: 0;
+            border: none;
+            border-radius: 4px 4px 0 0;
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            transition: color .15s, background .15s;
+        }
+        .tab-scroll[hidden] { display: none; }
+        .tab-scroll:hover:not(:disabled) { color: var(--text); background: var(--accent-dim-bg); }
+        .tab-scroll:disabled { opacity: .3; cursor: default; }
+
+        #webviews {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--text-dim);
+            background: transparent;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 6px 6px 0 0;
+            outline: none;
+            white-space: nowrap;
+            transition: color .15s, background .15s;
+            user-select: none;
+            max-width: 200px;
+            height: 33px;
+        }
+
+        .tab-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: rtl;
+            text-align: left;
+        }
+
+        .tab.active {
+            background: var(--surface-raised);
+            color: var(--text);
+            border-color: var(--border);
+            border-bottom-color: var(--surface-raised);
+            z-index: 2;
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text-muted);
+            background: var(--accent-dim-bg);
+        }
+
+        .tab .close {
+            cursor: pointer;
+            color: transparent;
+            font-size: 13px;
+            line-height: 1;
+            transition: color .15s;
+            flex-shrink: 0;
+            font-style: normal;
+        }
+        .tab:hover .close,
+        .tab.active .close { color: var(--text-ghost); }
+        .tab .close:hover { color: var(--red) !important; }
+
+        /* ── Update progress bar ────────────────────────────── */
+        #progress-container {
+            position: fixed;
+            bottom: 0; left: 0;
+            width: 100%;
+            height: 2px;
+            background: transparent;
+            z-index: 1000;
+            visibility: hidden;
+        }
+
+        /* ── Modals ─────────────────────────────────────────── */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background: var(--surface-scrim);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .modal.show { opacity: 1; }
+
+        .modal-content {
+            background: var(--surface-overlay);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px;
+            width: 90%;
+            max-width: 480px;
+            color: var(--text);
+            font-size: 14px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.7), 0 0 0 1px var(--accent-glow);
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .close {
+            color: var(--text-ghost);
+            float: right;
+            font-size: 22px;
+            font-weight: 400;
+            cursor: pointer;
+            line-height: 1;
+            transition: color .15s;
+        }
+        .close:hover { color: var(--red); }
+
+        .modal button {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background .15s, transform .1s;
+            font-family: var(--font);
+        }
+        .modal button:hover { transform: translateY(-1px); }
+        .modal button:active { transform: translateY(0); }
+
+        .modal input {
+            width: 100%;
+            padding: 10px 12px;
+            margin: 10px 0;
+            border: 1px solid var(--border-input);
+            border-radius: 8px;
+            box-sizing: border-box;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: var(--font-size);
+            transition: border-color .15s;
+            outline: none;
+        }
+        .modal input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .modal-content a { color: var(--accent-light); text-decoration: none; }
+        .modal-content a:hover { color: var(--accent-lighter); text-decoration: underline; }
+
+        .btn-primary {
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            margin-left: 8px;
+        }
+        .btn-primary:hover { background: var(--btn-bg-hover); }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+        .btn-secondary:hover { background: var(--surface-overlay); }
+
+        /* ── Upgrade modal ──────────────────────────────────── */
+        #upgrade-modal .modal-content { max-width: 460px; padding: 28px 28px 24px; }
+        .upgrade-modal-title {
+            font-size: 18px; font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent-lighter) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 4px;
+        }
+        .upgrade-modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 22px; }
+        .upgrade-feature-row {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 10px 12px; border-radius: 8px;
+            background: var(--surface); margin-bottom: 8px;
+        }
+        .upgrade-feature-row.owned { opacity: 0.6; }
+        .upgrade-feature-icon { font-size: 15px; margin-top: 1px; flex-shrink: 0; }
+        .upgrade-feature-label { font-size: 13px; font-weight: 600; color: var(--text); }
+        .upgrade-feature-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .upgrade-feature-badge {
+            margin-left: auto; align-self: center; flex-shrink: 0;
+            font-size: 10px; font-weight: 700; color: var(--accent-light);
+            border: 1px solid var(--accent-light); border-radius: 999px;
+            padding: 2px 8px;
+        }
+        #upgrade-modal-cta {
+            width: 100%; padding: 12px; margin-top: 16px;
+            background: var(--btn-bg); border: none; border-radius: 8px;
+            color: var(--btn-text); font-size: 14px; font-weight: 700;
+            cursor: pointer; font-family: var(--font);
+            transition: background .15s, transform .1s;
+        }
+        #upgrade-modal-cta:hover { background: var(--btn-bg-hover); }
+        #upgrade-modal-cta:active { transform: scale(0.98); }
+    </style>
+</head>
+
+<body>
+    <div id="tab-bar">
+        <button id="tab-scroll-left" class="tab-scroll" title="Scroll tabs left" hidden>‹</button>
+        <div id="controls" class="controls"></div>
+        <button id="tab-scroll-right" class="tab-scroll" title="Scroll tabs right" hidden>›</button>
+    </div>
+
+    <div id="progress-container">
+        <div id="progress-bar"
+            style="height: 100%; width: 0%; background: linear-gradient(90deg, #FBBB1A, #FFE08A, #FFFFFF); transition: width 0.3s ease; border-radius: 0 2px 2px 0;">
+        </div>
+    </div>
+
+    <div id="webviews"></div>
+
+    <div id="about-modal" class="modal">
+        <div class="modal-content" style="max-width:520px;">
+            <style>
+                #about-modal .modal-content a { color: var(--accent-light); text-decoration: none; }
+                #about-modal .modal-content a:hover { color: var(--accent-lighter); text-decoration: underline; }
+                .about-header { display:flex; align-items:center; gap:18px; margin-bottom:20px; }
+                .about-header img { width:56px; height:56px; border-radius:10px; }
+                .about-title { font-size:22px; font-weight:700; color:var(--accent-light); line-height:1.2; }
+                .about-version { font-size:12px; color:var(--text-ghost); margin-top:3px; }
+                .about-copy { font-size:11px; color:var(--text-ghost); margin-top:2px; }
+                .about-divider { border:none; border-top:1px solid var(--border); margin:16px 0; }
+                .about-links { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; margin-bottom:4px; }
+                .about-section-label {
+                    font-size:10px; font-weight:600; letter-spacing:.08em;
+                    color:var(--text-ghost); text-transform:uppercase; margin-bottom:10px;
+                }
+                .about-socials { display:flex; flex-wrap:wrap; gap:8px; }
+                .about-social-chip {
+                    display:inline-flex; align-items:center; gap:7px;
+                    padding:6px 13px; border-radius:6px; font-size:12px; font-weight:600;
+                    text-decoration:none !important; transition:filter .15s, transform .1s;
+                    border:1px solid transparent;
+                }
+                .about-social-chip:hover { filter:brightness(1.2); transform:translateY(-1px); text-decoration:none !important; }
+                .about-social-chip.discord  { background:#5865F21a; border-color:#5865F266; color:#7c8cf8; }
+                .about-social-chip.linkedin { background:#0A8CC01a; border-color:#0A8CC066; color:#38b6e0; }
+                .about-social-chip.x        { background:#ffffff0f; border-color:#ffffff33; color:#dddddd; }
+                .about-social-chip.youtube  { background:#ff00001a; border-color:#ff000055; color:#ff6666; }
+                .about-contact { font-size:12px; color:var(--text-dim); }
+                .about-contact a { font-weight:600; }
+            </style>
+            <span class="close">&times;</span>
+
+            <div class="about-header">
+                <img src="assets/logo.webp" alt="zStudio logo">
+                <div>
+                    <div class="about-title">zStudio</div>
+                    <div class="about-version" id="about-version-text">version —</div>
+                    <div class="about-copy">© <span id="copyright-year"></span> zStudios Ltd — Open source under the AGPL-3.0</div>
+                </div>
+            </div>
+
+            <hr class="about-divider">
+
+            <div class="about-links">
+                <a href="https://zstudiosltd.com/" target="_blank">Website</a>
+                <a href="https://zstudiosltd.com/terms" target="_blank">Terms of Service</a>
+                <a href="https://zstudiosltd.com/privacy" target="_blank">Privacy Policy</a>
+            </div>
+            <div class="about-copy" style="margin-top:8px; line-height:1.5;">
+                Official builds send anonymous usage statistics (app version, platform and which features you use; never your scenes or prompts) to help improve zStudio.
+                Turn this off in Help → Send Anonymous Usage Statistics.
+            </div>
+
+            <hr class="about-divider">
+
+            <div class="about-section-label">Community &amp; Support</div>
+            <div class="about-socials">
+                <a class="about-social-chip discord" href="https://discord.com/channels/1503156345317359847/1503156345778602077" target="_blank">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+                    Discord
+                </a>
+                <a class="about-social-chip linkedin" href="https://www.linkedin.com/company/110351831/" target="_blank">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    LinkedIn
+                </a>
+                <a class="about-social-chip x" href="https://x.com/ZoharYonny41440" target="_blank">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    X / Twitter
+                </a>
+                <a class="about-social-chip youtube" href="https://www.youtube.com/@zStudio-f9r" target="_blank">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    YouTube
+                </a>
+            </div>
+
+            <hr class="about-divider">
+
+            <div class="about-contact">
+                Contact: <a href="mailto:jonzohar@zstudiosltd.com">jonzohar@zstudiosltd.com</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="mcp-modal" class="modal">
+        <div class="modal-content" style="max-width:580px;">
+            <style>
+                .mcp-heading { font-size:18px; font-weight:700; color:var(--accent-light); margin-bottom:6px; }
+                .mcp-tier-note { font-size:11px; color:#f59e0b; background:#f59e0b18; border:1px solid #f59e0b44; border-radius:4px; padding:5px 10px; margin-bottom:10px; display:inline-block; }
+                .mcp-intro { font-size:13px; color:var(--text-dim); line-height:1.6; margin-bottom:4px; }
+                .mcp-option-heading { font-size:14px; font-weight:700; color:var(--text); margin:16px 0 4px; }
+                .mcp-option-badge { display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:6px; vertical-align:middle; }
+                .mcp-option-badge.free-badge { background:#86efac22; color:#86efac; border:1px solid #86efac44; }
+                .mcp-option-badge.credits-badge { background:#f59e0b22; color:#f59e0b; border:1px solid #f59e0b44; }
+                .mcp-step-title { font-size:13px; font-weight:600; color:var(--text); margin:12px 0 3px; }
+                .mcp-step-desc { font-size:12px; color:var(--text-ghost); line-height:1.5; margin-bottom:7px; }
+                .mcp-code-block { display:flex; align-items:center; gap:8px; border-radius:6px; padding:8px 12px; }
+                .mcp-code-block.cmd { background:#1e3a5f22; border:1px solid #60a5fa33; }
+                .mcp-code-block.url { background:#1a3a1a22; border:1px solid #86efac33; }
+                .mcp-code { flex:1; font-family:monospace; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+                .mcp-code.cmd { color:#93c5fd; }
+                .mcp-code.url { color:#86efac; }
+                .mcp-copy-btn { flex-shrink:0; padding:4px 10px; font-size:11px; font-weight:600; background:#2d2d2d; border:1px solid #555; border-radius:4px; color:#ccc; cursor:pointer; transition:background .15s, border-color .15s, color .15s; font-family:var(--font); }
+                .mcp-copy-btn:hover { background:#3d3d3d; }
+                .mcp-footer { font-size:11px; color:var(--text-ghost); margin-top:14px; }
+                .mcp-divider { border:none; border-top:1px solid var(--border); margin:14px 0; }
+            </style>
+            <span class="close" id="mcp-close">&times;</span>
+            <div class="mcp-heading">AI &amp; MCP in zStudio</div>
+            <div class="mcp-tier-note">Option A is free for everyone. Option B (in-app AI Chat) runs on zStudio Cloud and uses credits.</div>
+            <div class="mcp-intro">zStudio exposes a local MCP server that lets any AI assistant read and edit your scenes. There are two ways to use it:</div>
+
+            <hr class="mcp-divider">
+
+            <div class="mcp-option-heading">Option A &mdash; Your own AI tool <span class="mcp-option-badge free-badge">uses your AI subscription</span></div>
+            <div class="mcp-step-desc">Connect any MCP-compatible tool &mdash; Antigravity, Cursor, VS Code, Windsurf, Gemini CLI, Claude Code and others. No zStudio credits are consumed &mdash; billing goes to your AI provider directly.</div>
+
+            <div class="mcp-step-title">Your AI tool</div>
+            <select id="mcp-client" style="width:100%;padding:6px 8px;background:#1e1e1e;color:var(--text);border:1px solid #444;border-radius:6px;font-size:13px;">
+                <option value="antigravity">Antigravity</option>
+                <option value="cursor">Cursor</option>
+                <option value="vscode">VS Code (Copilot)</option>
+                <option value="windsurf">Windsurf</option>
+                <option value="gemini">Gemini CLI</option>
+                <option value="claude">Claude Code</option>
+                <option value="sse">Other: older client (SSE URL)</option>
+                <option value="stdio">Other: command-only client (e.g. Claude Desktop)</option>
+                <option value="url">Other: just the URL</option>
+            </select>
+            <div class="mcp-step-desc" id="mcp-client-where" style="margin-top:8px;"></div>
+            <div class="mcp-code-block cmd" style="align-items:flex-start;">
+                <pre class="mcp-code cmd" id="mcp-client-snippet" style="white-space:pre;overflow-x:auto;margin:0;"></pre>
+                <button class="mcp-copy-btn" id="mcp-copy-snippet">Copy</button>
+            </div>
+            <div class="mcp-step-desc" style="margin-top:8px;">Server URL: <span id="mcp-url" style="font-family:monospace;color:#86efac;">http://127.0.0.1:3845/mcp</span>. zStudio must be running for your tool to connect.</div>
+
+            <hr class="mcp-divider">
+
+            <div class="mcp-option-heading">Option B &mdash; In-app AI Chat (Claude, built in) <span class="mcp-option-badge credits-badge">uses zStudio credits</span></div>
+            <div class="mcp-step-desc">No external setup needed. Open the AI Chat panel inside zStudio and talk to Claude directly. Each response deducts credits from your zStudio balance &mdash; the same credits used for image generation. You can purchase credits from the Credits menu at any time.</div>
+
+            <div class="mcp-footer">The local MCP server starts automatically when zStudio opens and stops when you quit.</div>
+        </div>
+    </div>
+
+    <div id="blocker-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="blocker-close">&times;</span>
+            <h2>Notice from zStudio</h2>
+            <p>zStudio's online services are temporarily unavailable. Everything else keeps working.</p>
+            <p>If you believe this is an error, please contact support at
+                <a href="mailto:jonzohar@zstudiosltd.com">jonzohar@zstudiosltd.com</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="openai-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="openai-close">&times;</span>
+            <h2>Enter OpenAI API Key</h2>
+            <p>Please enter your OpenAI API key below. You can obtain one from the <a
+                    href="https://platform.openai.com/api-keys" target="_blank">OpenAI API Keys page</a>.</p>
+            <input type="password" id="openai-key-input" placeholder="sk-...">
+            <div style="text-align: right; margin-top: 20px;">
+                <button id="openai-cancel" class="btn-secondary">Cancel</button>
+                <button id="openai-submit" class="btn-primary">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="upgrade-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="upgrade-modal-close">&times;</span>
+            <div class="upgrade-modal-title">Sign in to use cloud AI</div>
+            <div class="upgrade-modal-sub">Cloud AI chat and image generation run on zStudio's servers and are paid for with credits. Sign in, or create a free account, to use them.</div>
+            <div class="upgrade-modal-sub">The editor, Connect AI (MCP) and local image models work without an account.</div>
+            <button id="upgrade-modal-cta">Sign in →</button>
+            <div class="upgrade-modal-sub" style="margin: 14px 0 0;"><a href="#" id="upgrade-modal-prices">See credit prices</a></div>
+        </div>
+    </div>
+
+    <script>
+        const webviews = [];
+        // Stable tab ids for MCP: tab/webview element ids are renumbered when a tab closes.
+        let _mcpTabSeq = 0;
+        function mcpTabList() {
+            return webviews.map(w => ({
+                id: w.webview.mcpKey,
+                name: w.tab.origText,
+                path: w.webview.scenePath || null,
+                type: w.type,
+                unsaved: !!w.webview.unsavedChanges,
+                active: w.webview.style.visibility === "visible",
+            }));
+        }
+        // Cache last-known state so newly created webviews get it immediately on dom-ready
+        let _lastAuthStatus = null;
+        let _lastLicenseFeatures = null;
+        // Local AI image models (per machine). Cached and replayed like license features:
+        // a scene asks for them while it loads, which may be before its tab is visible.
+        let _lastLocalImageModels = null;
+        let _lastProFeatures = null;
+        let _lastCreditsBalance = null;
+
+        function isProFeatureOwned(f) {
+            if (!f || !f.key || !_lastLicenseFeatures) return false;
+            const raw = !!_lastLicenseFeatures[f.key];
+            return f.invert ? !raw : raw;
+        }
+
+        function renderUpgradeModalFeatures() {
+            const list = document.getElementById('upgrade-modal-features');
+            if (!list || !Array.isArray(_lastProFeatures)) return;
+            list.innerHTML = _lastProFeatures.map(f => {
+                const owned = isProFeatureOwned(f);
+                return `
+                    <div class="upgrade-feature-row${owned ? ' owned' : ''}">
+                        <span class="upgrade-feature-icon">${owned ? '✅' : f.icon}</span>
+                        <div class="upgrade-feature-text">
+                            <div class="upgrade-feature-label">${f.label}</div>
+                            <div class="upgrade-feature-desc">${f.desc}</div>
+                        </div>
+                        ${owned ? '<span class="upgrade-feature-badge">Included</span>' : ''}
+                    </div>`;
+            }).join('');
+        }
+
+        function addWebview(html = "iframe.html", title = null, type = "scene") {
+            const controlsDiv = document.getElementById("controls");
+            const webviewsDiv = document.getElementById("webviews");
+            const numViews = webviews.length;
+
+            // Create tab
+            const tab = document.createElement("div");
+            tab.className = "tab";
+            const tabLabel = document.createElement("span");
+            tabLabel.className = "tab-label";
+            tabLabel.textContent = title || "tab" + (numViews + 1);
+            tab.appendChild(tabLabel);
+            tab.origText = tabLabel.textContent;
+            tab.id = "tab" + (numViews + 1);
+
+            // Close button
+            const closeBtn = document.createElement("span");
+            closeBtn.className = "close";
+            closeBtn.textContent = "x";
+            closeBtn.onclick = (e) => {
+                if (webview.unsavedChanges) {
+                    const confirmClose = confirm("You have unsaved changes. Are you sure you want to close this tab?");
+                    if (!confirmClose) return;
+                }
+                e.stopPropagation();
+                removeWebview(tab.id);
+            };
+            closeBtn.ondragstart = (e) => e.preventDefault();
+            // Full path on disk, read on hover so it follows load / save as
+            closeBtn.addEventListener("mouseenter", () => {
+                closeBtn.title = type !== "scene" ? "Close"
+                    : webview.scenePath ? webview.scenePath
+                    : "Not saved yet";
+            });
+            tab.appendChild(closeBtn);
+            tab.draggable = true;
+            tab.addEventListener('dragstart', handleDragStart);
+            tab.addEventListener('dragover', handleDragOver);
+            tab.addEventListener('drop', handleDrop);
+            tab.onclick = () => showWebview(tab.id, type);
+            controlsDiv.appendChild(tab);
+
+            // Create webview
+            const webview = document.createElement("webview");
+            webview.src = html;
+            webview.preload = "webview-preload.js";
+            webview.id = "tab" + (numViews + 1);
+            webview.mcpKey = ++_mcpTabSeq;
+            webview.style.position = "absolute";
+            webview.style.left = "0";
+            webview.style.right = "0";
+            webview.style.bottom = "0";
+            webview.style.width = "100%";
+            webview.style.height = "100%";
+            webview.style.border = "none";
+            webviewsDiv.appendChild(webview);
+
+            webview.addEventListener("dom-ready", async () => {
+                // Replay cached state so the webview doesn't miss messages sent before it loaded
+                if (_lastAuthStatus) webview.send("data-from-main", { message: "authStatusChanged", payload: _lastAuthStatus });
+                if (_lastLicenseFeatures !== null) webview.send("data-from-main", { message: "licenseFeatures", payload: _lastLicenseFeatures });
+                if (_lastLocalImageModels !== null) webview.send("data-from-main", { message: "localImageModels", payload: _lastLocalImageModels });
+                if (_lastProFeatures) webview.send("data-from-main", { message: "proFeatures", payload: _lastProFeatures });
+                if (_lastCreditsBalance !== null) webview.send("data-from-main", { message: "creditsBalance", payload: _lastCreditsBalance });
+
+                // ask the main process to install Pixi DevTools for this webview
+                window.electron.fromBrowser({
+                    message: "installPixiDevTools",
+                    webContentsId: webview.getWebContentsId?.() // only available in recent Electron
+                });
+            });
+
+
+            // Listen for messages from webview to main
+            webview.addEventListener("ipc-message", (event) => {
+                if (event.channel === "message-from-webview") {
+                    const msg = event.args[0];
+                    if (msg.message === "mcp-reply") {
+                        window.electron.mcpReply(msg.callId, msg.result);
+                        return;
+                    }
+                    window.electron.fromBrowser(event.args[0]);
+                    console.log("Message from webview:", event.args[0]);
+
+                    if (event.args[0].message === "unsaved_changes") {
+                        webview.unsavedChanges = event.args[0].payload; // Store unsaved changes state on webview element
+                        //create asterisk on tab title
+                        if (webview.unsavedChanges) {
+                            if (!tab.childNodes[0].textContent.endsWith("*")) {
+                                tab.childNodes[0].textContent += "*";
+                            }
+                        } else {
+                            tab.childNodes[0].textContent = tab.origText;
+                        }
+                    }
+                }
+            });
+
+            webviews.push({ tab, webview, type });
+            return { tab, webview };
+        }
+
+        function showWebview(id, type) {
+            for (const { tab, webview } of webviews) {
+                if (webview.id === id) {
+                    webview.style.visibility = "visible";
+                    webview.style.pointerEvents = "auto";
+                    webview.send("data-from-main", { message: "active_window" });
+                    tab.classList.add("active");
+                    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+                    window.electron.fromBrowser({ message: "webview-shown", payload: { id, type } });
+                } else {
+                    webview.style.visibility = "hidden";
+                    webview.style.pointerEvents = "none";
+                    webview.send("data-from-main", { message: "inactive_window" });
+                    tab.classList.remove("active");
+                }
+            }
+        }
+
+        function removeWebview(id) {
+            const index = webviews.findIndex(w => w.webview.id === id);
+            if (index >= 0) {
+                webviews[index].tab.remove();
+                webviews[index].webview.remove();
+                webviews.splice(index, 1);
+            }
+            // Reset ids
+            webviews.forEach((w, i) => {
+                w.tab.childNodes[0].textContent = w.tab.origText;
+                w.tab.id = "tab" + (i + 1);
+                w.webview.id = "tab" + (i + 1);
+            });
+            if (webviews.length > 0) showWebview(webviews[0].webview.id);
+        }
+
+        function displayWelcome() {
+            // Check if Welcome tab already exists
+            const existingWelcome = webviews.find(w => w.tab.origText === "Welcome");
+            if (!existingWelcome) {
+                const obj = addWebview("welcome.html", "Welcome", "welcome");
+                const webview = obj.webview;
+                webview.addEventListener("dom-ready", async () => {
+                    showWebview(webview.id, "welcome");
+                    webview.send("data-from-main", { message: "EXPOSE_ELECTRON" });
+                });
+            } else {
+                showWebview(existingWelcome.webview.id, "welcome");
+            }
+        }
+
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = this;
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            if (this !== draggedElement) {
+                const controlsDiv = document.getElementById('controls');
+                const allTabs = Array.from(controlsDiv.children);
+                const draggedIndex = allTabs.indexOf(draggedElement);
+                const targetIndex = allTabs.indexOf(this);
+                if (draggedIndex < targetIndex) {
+                    controlsDiv.insertBefore(draggedElement, this.nextSibling);
+                } else {
+                    controlsDiv.insertBefore(draggedElement, this);
+                }
+                // Reorder webviews array
+                const draggedWebview = webviews.splice(draggedIndex, 1)[0];
+                webviews.splice(targetIndex, 0, draggedWebview);
+                // Update ids
+                updateTabIds();
+            }
+        }
+
+        function updateTabIds() {
+            webviews.forEach((w, i) => {
+                w.tab.id = "tab" + (i + 1);
+                w.webview.id = "tab" + (i + 1);
+            });
+        }
+
+        // ── Tab bar scrolling: arrows only while the tabs don't fit ──────────
+        function initTabScrolling() {
+            const strip = document.getElementById("controls");
+            const left = document.getElementById("tab-scroll-left");
+            const right = document.getElementById("tab-scroll-right");
+            const update = () => {
+                const overflow = strip.scrollWidth > strip.clientWidth + 1;
+                left.hidden = right.hidden = !overflow;
+                if (!overflow) return;
+                left.disabled = strip.scrollLeft <= 0;
+                right.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+            };
+            const step = () => Math.max(120, strip.clientWidth * 0.7);
+            left.addEventListener("click", () => strip.scrollBy({ left: -step(), behavior: "smooth" }));
+            right.addEventListener("click", () => strip.scrollBy({ left: step(), behavior: "smooth" }));
+            // A vertical mouse wheel scrolls the tabs sideways
+            strip.addEventListener("wheel", (e) => {
+                if (strip.scrollWidth <= strip.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+                strip.scrollLeft += e.deltaY;
+                e.preventDefault();
+            }, { passive: false });
+            strip.addEventListener("scroll", update);
+            // Window resizes, and the arrows appearing or disappearing, resize the strip
+            new ResizeObserver(update).observe(strip);
+            // Tabs opened, closed, reordered or renamed (unsaved "*")
+            new MutationObserver(update).observe(strip, { childList: true, subtree: true, characterData: true });
+            update();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initTabScrolling();
+
+            document.getElementById("copyright-year").textContent = new Date().getFullYear();
+
+            // Route all anchor clicks in the about modal through shell.openExternal
+            document.getElementById("about-modal").addEventListener("click", (e) => {
+                const a = e.target.closest("a[href]");
+                if (!a) return;
+                e.preventDefault();
+                window.electron.fromBrowser({ message: "open_site", payload: a.href });
+            });
+
+            // Forward messages from main process to visible webview
+            window.electron.fromMain((data) => {
+
+                if (data.message === "blockerPopup") {
+                    let txt = data.payload;
+                    if (txt) {
+                        document.getElementById('blocker-modal').querySelector('p').innerHTML = txt;
+                    }
+                    const modal = document.getElementById('blocker-modal');
+                    modal.style.display = 'block';
+                    setTimeout(() => modal.classList.add('show'), 10);
+                    // Dismissible: a notice, never a lock-out.
+                    const closeBlocker = () => { modal.classList.remove('show'); modal.style.display = 'none'; };
+                    document.getElementById('blocker-close').onclick = closeBlocker;
+                    modal.onclick = (e) => { if (e.target === modal) closeBlocker(); };
+                }
+                if (data.message === "setVersion") {
+                    const vEl = document.getElementById('about-version-text');
+                    if (vEl) vEl.textContent = `version ${data.payload}`;
+                }
+                if (data.message === "displayAbout") {
+                    const modal = document.getElementById('about-modal');
+                    modal.style.display = 'block';
+                    setTimeout(() => modal.classList.add('show'), 10);
+                    return;
+                }
+                if (data.message === "mcpPortReady") {
+                    window._mcpPort = data.payload;
+                    return;
+                }
+                if (data.message === "displayMcpSetup") {
+                    const port = window._mcpPort || 3845;
+                    document.getElementById('mcp-url').textContent = `http://127.0.0.1:${port}/mcp`;
+                    window.renderMcpClientSnippet();
+                    const modal = document.getElementById('mcp-modal');
+                    modal.style.display = 'block';
+                    setTimeout(() => modal.classList.add('show'), 10);
+                    return;
+                }
+                if (data.message === "enterOpenAiKey") {
+                    const modal = document.getElementById('openai-modal');
+                    modal.style.display = 'block';
+                    setTimeout(() => modal.classList.add('show'), 10);
+                    document.getElementById('openai-key-input').focus();
+                    return;
+                }
+                if (data.message === "appUpdating") {
+                    const percent = data.payload;
+                    const progressContainer = document.getElementById("progress-container");
+                    const progressBar = document.getElementById("progress-bar");
+                    if (percent >= 0 && percent < 1) {
+                        progressContainer.style.visibility = "visible";
+                        progressBar.style.width = (percent * 100) + "%";
+                    } else if (percent >= 1) {
+                        progressBar.style.width = "100%";
+                        setTimeout(() => {
+                            progressContainer.style.visibility = "hidden";
+                            progressBar.style.width = "0%";
+                        }, 500);
+                    }
+                    return;
+                }
+                if (data.message === "open_site") {
+                    window.electron.fromBrowser({ message: "open_site", payload: data.payload });
+                    return;
+                }
+                if (["newCanvas", "sceneLoaded"].includes(data.message)) {
+                    const scenePath = data.message === "sceneLoaded" ? data.payload?.scenePath : null;
+                    if (scenePath) {
+                        const existing = webviews.find(w => w.webview.scenePath === scenePath);
+                        if (existing) {
+                            showWebview(existing.webview.id, "scene");
+                            // Already loaded, so no rendererLoaded will follow — tell main (MCP load_scene waits on it)
+                            window.electron.fromBrowser({ message: "sceneTabReady" });
+                            return;
+                        }
+                    }
+                    const obj = addWebview(data.message === "sceneLoaded" ? "iframe.html" : undefined, data.fileName, "scene");
+                    const webview = obj.webview;
+                    webview.scenePath = scenePath || null;
+                    webview.addEventListener("dom-ready", () => {
+                        showWebview(webview.id, "scene");
+                        webview.send("data-from-main", { message: "EXPOSE_ELECTRON" });
+                        webview.send("data-from-main", data);
+                    });
+                    return;
+                }
+                if (data.message === "sceneSaved") {
+                    const fileName = data.payload.shortPath;
+                    const current = webviews.find(w => w.webview.style.visibility === "visible");
+                    if (current) {
+                        current.tab.childNodes[0].textContent = fileName;
+                        current.tab.origText = fileName;
+                        current.webview.scenePath = data.payload.fullPath || current.webview.scenePath;
+                    }
+                }
+                if (data.message === "refreshWelcomeThumbnails") {
+                    const welcomeEntry = webviews.find(w => w.tab.origText === "Welcome");
+                    if (welcomeEntry) {
+                        welcomeEntry.webview.send("data-from-main", {
+                            message: "pastScenes",
+                            payload: data.payload
+                        });
+                    }
+                    return;
+                }
+                if (data.message === "authStatusChanged") {
+                    _lastAuthStatus = data.payload;
+                    for (const { webview } of webviews) {
+                        webview.send("data-from-main", data);
+                    }
+                    return;
+                }
+                if (data.message === "localImageModels") {
+                    _lastLocalImageModels = data.payload;
+                    for (const { webview } of webviews) {
+                        webview.send("data-from-main", data);
+                    }
+                    return;
+                }
+                if (data.message === "licenseFeatures") {
+                    _lastLicenseFeatures = data.payload;
+                    renderUpgradeModalFeatures();
+                    for (const { webview } of webviews) {
+                        webview.send("data-from-main", data);
+                    }
+                    return;
+                }
+                if (data.message === "creditsBalance") {
+                    _lastCreditsBalance = data.payload;
+                    for (const { webview } of webviews) {
+                        webview.send("data-from-main", data);
+                    }
+                    return;
+                }
+                if (data.message === "creditPacksLoaded") {
+                    for (const { webview } of webviews) {
+                        webview.send("data-from-main", data);
+                    }
+                    return;
+                }
+                if (data.message === "proFeatures") {
+                    _lastProFeatures = data.payload;
+                    // Broadcast to ALL webviews — single source of truth for Pro feature list
+                    for (const { webview } of webviews) {
+                        webview.send("data-from-main", data);
+                    }
+                    // Also populate the upgrade modal in this frame
+                    window._proFeatures = data.payload;
+                    renderUpgradeModalFeatures();
+                    return;
+                }
+                if (data.message === "upgradeRequired") {
+                    const feature = data.payload?.feature;
+                    if (feature === "aiGeneration" || feature === "mcpServer") {
+                        // Signed out: show the "sign in to use cloud AI" modal instead of the PIXI popup
+                        const modal = document.getElementById('upgrade-modal');
+                        modal.style.display = 'block';
+                        setTimeout(() => modal.classList.add('show'), 10);
+                        return;
+                    }
+                    // Other features (spineImporter, photoshopImporter, etc.) still use the PIXI popup
+                }
+                if (data.message === "displayLearn") {
+                    window.open("https://zstudiosltd.com/tutorials", '_blank');
+                    return;
+                }
+                if (data.message === "displayWelcome") {
+                    displayWelcome();
+                    return;
+                }
+                if (data.message === "openDevTools") {
+                    const current = webviews.find(w => w.webview.style.visibility === "visible");
+                    if (current) current.webview.openDevTools();
+                    return;
+                }
+                //relay data onwards
+                const current = webviews.find(w => w.webview.style.visibility === "visible");
+                if (current) current.webview.send("data-from-main", data);
+            });
+
+            // MCP: forward tool calls from main → active scene tab. If the visible tab isn't a
+            // scene (e.g. Welcome) or there is none, answer right away instead of letting the
+            // AI client sit through the IPC timeout.
+            window.electron.onMcpRequest((req) => {
+                // Tab-level requests are answered here; everything else goes to the scene in front.
+                if (req.message === "host:list_tabs") {
+                    window.electron.mcpReply(req.callId, { ok: true, data: mcpTabList() });
+                    return;
+                }
+                if (req.message === "host:show_tab") {
+                    const target = webviews.find(w => w.webview.mcpKey === req.payload?.id);
+                    if (!target) {
+                        window.electron.mcpReply(req.callId, { ok: false, error: "That tab is no longer open." });
+                        return;
+                    }
+                    showWebview(target.webview.id, target.type);
+                    window.electron.mcpReply(req.callId, { ok: true, data: mcpTabList() });
+                    return;
+                }
+                const current = webviews.find(w => w.webview.style.visibility === "visible");
+                if (!current || current.type !== "scene") {
+                    window.electron.mcpReply(req.callId, {
+                        ok: false,
+                        error: "No scene is open in zStudio. Open or create a scene first (load_scene, or run_action with action 'new_scene', works without one), or switch to a scene tab.",
+                    });
+                    return;
+                }
+                current.webview.send("data-from-main", {
+                    message: "mcp-request",
+                    toolName: req.message,
+                    payload: req.payload,
+                    callId: req.callId
+                });
+            });
+
+
+
+            // Modal close functionality
+            const modal = document.getElementById('about-modal');
+            const closeBtn = document.getElementsByClassName('close')[0];
+            closeBtn.onclick = function () {
+                modal.classList.remove('show');
+                setTimeout(() => modal.style.display = 'none', 300);
+            }
+            window.onclick = function (event) {
+                if (event.target == modal) {
+                    modal.classList.remove('show');
+                    setTimeout(() => modal.style.display = 'none', 300);
+                }
+            }
+
+            // OpenAI modal functionality
+            const openaiModal = document.getElementById('openai-modal');
+            const openaiCloseBtn = document.getElementById('openai-close');
+            const openaiCancelBtn = document.getElementById('openai-cancel');
+            const openaiSubmitBtn = document.getElementById('openai-submit');
+            const openaiKeyInput = document.getElementById('openai-key-input');
+
+            openaiCloseBtn.onclick = function () {
+                openaiModal.classList.remove('show');
+                setTimeout(() => {
+                    openaiModal.style.display = 'none';
+                    openaiKeyInput.value = '';
+                }, 300);
+            }
+            openaiCancelBtn.onclick = function () {
+                openaiModal.classList.remove('show');
+                setTimeout(() => {
+                    openaiModal.style.display = 'none';
+                    openaiKeyInput.value = '';
+                }, 300);
+            }
+            openaiSubmitBtn.onclick = function () {
+                const key = openaiKeyInput.value.trim();
+                if (key) {
+                    if (key.startsWith("sk-") && key.length > 40) {
+                        window.electron.fromBrowser({ message: "saveOpenAiKey", payload: key });
+                        openaiModal.classList.remove('show');
+                        setTimeout(() => {
+                            openaiModal.style.display = 'none';
+                            openaiKeyInput.value = '';
+                        }, 300);
+                    }
+                    else {
+                        alert("API key does not appear to be valid.");
+                        return null;
+                    }
+                }
+            }
+            // Upgrade modal
+            const upgradeModal = document.getElementById('upgrade-modal');
+            document.getElementById('upgrade-modal-close').onclick = function () {
+                upgradeModal.classList.remove('show');
+                setTimeout(() => upgradeModal.style.display = 'none', 300);
+            };
+            const closeUpgradeModal = () => {
+                upgradeModal.classList.remove('show');
+                setTimeout(() => upgradeModal.style.display = 'none', 300);
+            };
+            document.getElementById('upgrade-modal-cta').onclick = function () {
+                closeUpgradeModal();
+                window.electron.fromBrowser({ message: 'openAuthWindow' });
+            };
+            document.getElementById('upgrade-modal-prices').onclick = function (e) {
+                e.preventDefault();
+                window.electron.fromBrowser({ message: 'open_site', payload: 'https://zstudiosltd.com/pricing' });
+            };
+
+            // MCP modal
+            const mcpModal = document.getElementById('mcp-modal');
+            document.getElementById('mcp-close').onclick = function () {
+                mcpModal.classList.remove('show');
+                setTimeout(() => mcpModal.style.display = 'none', 300);
+            };
+            function makeCopyHandler(btnId, getTextFn) {
+                const btn = document.getElementById(btnId);
+                btn.addEventListener('click', function () {
+                    navigator.clipboard.writeText(getTextFn()).then(() => {
+                        btn.textContent = 'Copied!';
+                        btn.style.cssText += ';background:#1a3a2a;border-color:#4ade80;color:#4ade80;';
+                        setTimeout(() => {
+                            btn.textContent = 'Copy';
+                            btn.style.cssText = btn.style.cssText.replace(/background:[^;]+;border-color:[^;]+;color:[^;]+;/g, '');
+                        }, 1800);
+                    });
+                });
+            }
+            // Per-client MCP connection snippets (Help → Connect AI). Each tool keeps its MCP
+            // config in a different file and uses a slightly different key for the URL.
+            window.renderMcpClientSnippet = function () {
+                const port = window._mcpPort || 3845;
+                const url = `http://127.0.0.1:${port}/mcp`;
+                const json = (o) => JSON.stringify(o, null, 2);
+                const clients = {
+                    antigravity: ['Agent panel → ⋯ → MCP Servers → Manage MCP Servers → View raw config (mcp_config.json). Add:', json({ mcpServers: { zstudio: { serverUrl: url } } })],
+                    cursor: ['Settings → MCP → Add new MCP server, or edit ~/.cursor/mcp.json:', json({ mcpServers: { zstudio: { url } } })],
+                    vscode: ['Command Palette → "MCP: Add Server…", or add to .vscode/mcp.json in your project:', json({ servers: { zstudio: { type: 'http', url } } })],
+                    windsurf: ['Settings → Cascade → MCP Servers → View raw config (~/.codeium/windsurf/mcp_config.json):', json({ mcpServers: { zstudio: { serverUrl: url } } })],
+                    gemini: ['Add to ~/.gemini/settings.json:', json({ mcpServers: { zstudio: { httpUrl: url } } })],
+                    claude: ['Run once in a terminal:', `claude mcp add --transport http zstudio ${url}`],
+                    sse: ['For tools that only support the older SSE transport, use this URL:', `http://127.0.0.1:${port}/sse`],
+                    stdio: ['For tools that can only launch a command (requires Node.js), bridge with mcp-remote:', json({ mcpServers: { zstudio: { command: 'npx', args: ['-y', 'mcp-remote', url] } } })],
+                    url: ['Streamable HTTP endpoint:', url],
+                };
+                const [where, snippet] = clients[document.getElementById('mcp-client').value] || clients.url;
+                document.getElementById('mcp-client-where').textContent = where;
+                document.getElementById('mcp-client-snippet').textContent = snippet;
+            };
+            document.getElementById('mcp-client').addEventListener('change', window.renderMcpClientSnippet);
+            window.renderMcpClientSnippet();
+            makeCopyHandler('mcp-copy-snippet', () => document.getElementById('mcp-client-snippet').textContent);
+
+            window.onclick = function (event) {
+                if (event.target == modal) {
+                    modal.classList.remove('show');
+                    setTimeout(() => modal.style.display = 'none', 300);
+                }
+                if (event.target == openaiModal) {
+                    openaiModal.classList.remove('show');
+                    setTimeout(() => {
+                        openaiModal.style.display = 'none';
+                        openaiKeyInput.value = '';
+                    }, 300);
+                }
+                if (event.target == mcpModal) {
+                    mcpModal.classList.remove('show');
+                    setTimeout(() => mcpModal.style.display = 'none', 300);
+                }
+                if (event.target == upgradeModal) {
+                    upgradeModal.classList.remove('show');
+                    setTimeout(() => upgradeModal.style.display = 'none', 300);
+                }
+            }
+
+        });
+        setTimeout(() => {
+            displayWelcome();
+        }, 100);
+
+    </script>
+</body>
+
+</html>
