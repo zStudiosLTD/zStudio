@@ -249,6 +249,28 @@ window.addEventListener("mousemove", (event) => {
 
 });
 
+/**
+ * PIXI hit-tests a press against each object's stored worldTransform, which is only
+ * refreshed when a frame renders. Code that measures bounds between frames (selection
+ * drawing, hit areas, Spine toLocal) can leave those matrices stale, so a press could miss
+ * the asset under the cursor and land on the root instead. PIXI only fires `click` when
+ * press and release hit the same object, so that click was lost: typically the one right
+ * after a selection, which broke double-click to drill in. Refresh transforms (the same
+ * pass a render does) in the capture phase, before PIXI's own listeners hit-test.
+ */
+function refreshTransformsForHitTest(): void {
+  const stage = model.stage;
+  if (!stage) return;
+  const cacheParent = stage.enableTempParent();
+  stage.updateTransform();
+  stage.disableTempParent(cacheParent);
+}
+// Before PIXI hit-tests the press (window capture runs before PIXI's canvas listener)...
+window.addEventListener("pointerdown", refreshTransformsForHitTest, true);
+// ...and again after the press handlers ran (bubble phase), so the release hit-tests the
+// same object. A pointerup listener can't do this: PIXI registers its own on window first.
+window.addEventListener("pointerdown", refreshTransformsForHitTest);
+
 window.addEventListener("mousedown", (event) => {
   model.prevMouseDown = false;
   model.mouseDown = true;

@@ -25,19 +25,11 @@ describe("Model", () => {
   });
 
   describe("doubleClickThreshold", () => {
-    it("is the base threshold at 60 fps", () => {
-      Model.fps = 60;
-      expect(setupModel().doubleClickThreshold).toBe(500);
-    });
-
-    it("scales up as fps drops", () => {
-      Model.fps = 30;
-      expect(setupModel().doubleClickThreshold).toBe(1000);
-    });
-
-    it("falls back to the base fps when fps is 0", () => {
-      Model.fps = 0;
-      expect(setupModel().doubleClickThreshold).toBe(500);
+    it("does not depend on fps", () => {
+      for (const fps of [0, 5, 30, 60, 120]) {
+        Model.fps = fps;
+        expect(setupModel().doubleClickThreshold).toBe(500);
+      }
     });
   });
 

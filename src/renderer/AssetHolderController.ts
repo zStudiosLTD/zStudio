@@ -15,6 +15,7 @@ import { SpineController } from "./entities/SpineController";
 import { ParticleController } from "./entities/ParticleController";
 import { AssetsMap } from "./utils/AssetsMap";
 import { InputHandler } from "./utils/InputHandler";
+import { BackgroundClickTracker } from "./utils/BackgroundClickTracker";
 
 export enum Orientation {
   PORTRAIT = "portrait",
@@ -52,7 +53,7 @@ export class AssetHolderController {
   private dragStartFncRef: Function | null = null;
   private mouseMoveFncRef: Function | null = null;
   private dragEndFncRef: Function | null = null;
-  private lastClickTime: number = 0;
+  private backgroundClicks = new BackgroundClickTracker();
 
 
   focusOnStage() {
@@ -138,61 +139,36 @@ export class AssetHolderController {
         }
       });
 
-      window.addEventListener("mousedown", (e: any) => {
+      window.addEventListener("mousedown", (e: MouseEvent) => {
         let model = Model.getInstance();
-        const currentTime = Date.now();
 
-        // Panel/GUI clicks never participate in the background double-click sequence.
-        if (model.mouseOverPanel) return;
-        if (Model.overGUI) return;
-
-        // Check whether the click landed on any child of the current context.
-        // This must happen BEFORE the threshold check so that asset clicks do NOT
-        // seed lastClickTime — otherwise click-asset → click-background would
-        // falsely trigger "go up a level".
-        let overTarget = false;
-        let topAsset: PIXI.Container = HierarchyManager.getInstance().getTop();
-        if (topAsset) {
-          let localPos = topAsset.toLocal(new PIXI.Point(e.clientX, e.clientY));
-          for (let i: number = 0; i < topAsset.children.length; i++) {
-            let child = topAsset.children[i];
-            const globalBounds = child.getBounds();
-            const localTopLeft = topAsset.toLocal(
-              new PIXI.Point(globalBounds.x, globalBounds.y)
-            );
-            const localBottomRight = topAsset.toLocal(
-              new PIXI.Point(
-                globalBounds.x + globalBounds.width,
-                globalBounds.y + globalBounds.height
-              )
-            );
-            if (localTopLeft.x < localPos.x &&
-              localBottomRight.x > localPos.x &&
-              localTopLeft.y < localPos.y &&
-              localBottomRight.y > localPos.y) {
-              overTarget = true;
-              break;
-            }
-          }
+        // Panel/GUI clicks, right/middle clicks and space-pans never take part
+        // in the background double-click.
+        if (model.mouseOverPanel || Model.overGUI || e.button !== 0 || Model.keysPressed[Model.KEYS.SPACE]) {
+          this.backgroundClicks.reset();
+          return;
         }
 
-        // Asset clicks are handled by PIXI — don't track them for our timer.
-        if (overTarget) return;
+        const hierarchy = HierarchyManager.getInstance();
+        const overAsset = BackgroundClickTracker.isOverChild(hierarchy.getTop(), e.clientX, e.clientY);
+        const isDouble = this.backgroundClicks.onDown(
+          e.clientX, e.clientY, Date.now(), overAsset, model.doubleClickThreshold
+        );
 
-        // Two consecutive background clicks → go up one level.
-        if (currentTime - this.lastClickTime < model.doubleClickThreshold) {
-          if (!SelectionManager.getInstance().getDragTargets().length) {
-            SelectionManager.getInstance().clearDragTargets();
-            SelectionManager.clearSelection();
-            model.releaseInputFocus();
-            model.dragTargetPanel = null;
-            GlobalEventDispatcher.getInstance().dispatchEvent("RESET_TO_FRAME_ZERO");
-            HierarchyManager.getInstance().popTop();
-            GlobalEventDispatcher.getInstance().dispatchEvent("DRILL_DOWN");
-          }
+        // Two clicks on empty space → go up one level (never above the scene root).
+        if (isDouble && hierarchy.getHierarchy().length > 1 &&
+          !SelectionManager.getInstance().getDragTargets().length) {
+          SelectionManager.getInstance().clearDragTargets();
+          SelectionManager.clearSelection();
+          model.releaseInputFocus();
+          model.dragTargetPanel = null;
+          GlobalEventDispatcher.getInstance().dispatchEvent("RESET_TO_FRAME_ZERO");
+          hierarchy.popTop();
+          GlobalEventDispatcher.getInstance().dispatchEvent("DRILL_DOWN");
         }
-
-        this.lastClickTime = currentTime;
+      });
+      window.addEventListener("mouseup", (e: MouseEvent) => {
+        this.backgroundClicks.onUp(e.clientX, e.clientY);
       });
 
 

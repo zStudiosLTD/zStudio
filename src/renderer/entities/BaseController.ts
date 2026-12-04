@@ -88,6 +88,12 @@ export class BaseController extends EventDispatcher {
   private _axisLock: 'x' | 'y' | null = null;
   disabled: boolean = false;
   private startTime: number = 0;
+  /** Screen px the pointer must travel from the press before a drag starts moving the asset. */
+  static readonly DRAG_THRESHOLD = 4;
+  private pressScreenX = 0;
+  private pressScreenY = 0;
+  /** False until the pointer leaves DRAG_THRESHOLD, so a click never nudges the asset. */
+  private dragActivated = false;
   startViewClickX: number | undefined;
   startViewClickY: number | undefined;
 
@@ -725,7 +731,12 @@ export class BaseController extends EventDispatcher {
     let dragTargets: PIXI.Container[] =
       SelectionManager.getInstance().getDragTargets();
     if (this.view && dragTargets.indexOf(this.view) != -1) {
-      if (this.isDragging) {
+      if (this.isDragging && !this.dragActivated &&
+        Math.abs(model.mouseX - this.pressScreenX) <= BaseController.DRAG_THRESHOLD &&
+        Math.abs(model.mouseY - this.pressScreenY) <= BaseController.DRAG_THRESHOLD) {
+        // Still within click tolerance: don't move anything yet.
+      } else if (this.isDragging) {
+        this.dragActivated = true;
         if (Model.keysPressed[Model.KEYS.ROTATE]) {
           if (model.isInputFocused()) {
             return;
@@ -1326,9 +1337,10 @@ export class BaseController extends EventDispatcher {
     }
 
     if (timePassedSinceLastClick < model.doubleClickThreshold) {
+      // Reset so a third quick click starts a new pair instead of firing again.
+      this.lastClickTime = 0;
       this.onDoubleClick(e);
-      //reset props to zero before leaving this node in the hierarchy
-
+      return;
     } else {
       console.warn("single click");
       this.setTransform(
@@ -1399,6 +1411,9 @@ export class BaseController extends EventDispatcher {
         SelectionManager.getInstance().addDragTarget(this.view);
       }
       this.isDragging = true;
+      this.dragActivated = false;
+      this.pressScreenX = model.mouseX;
+      this.pressScreenY = model.mouseY;
       this.currAnchorPosX = this.view.pivot.x;
       this.currAnchorPosY = this.view.pivot.y;
 
@@ -1450,6 +1465,7 @@ export class BaseController extends EventDispatcher {
         this.startScaleY !== this.view.scale.y
       );
       this.isDragging = false;
+      this.dragActivated = false;
       this._axisLock = null;
       this.dragOffsetX = 0;
       this.dragOffsetY = 0;

@@ -112,13 +112,13 @@ export class Model {
             breakWords: false
         };
 
+    /**
+     * Max ms between the clicks of a double-click. Clicks are timed with Date.now(),
+     * so this must not depend on frame rate: scaling it by FPS made one slow frame
+     * turn two separate clicks seconds apart into a "double-click".
+     */
     public get doubleClickThreshold(): number {
-        // Adjust threshold based on FPS: higher FPS = lower threshold, lower FPS = higher threshold
-        // Base threshold is 300ms at 60 FPS
-        const baseThreshold = 500;
-        const baseFps = 60;
-        const fps = Model.fps || baseFps;
-        return Math.round(baseThreshold * (baseFps / fps));
+        return 500;
     }
 
     stage: PIXI.Container | undefined;
