@@ -19,6 +19,7 @@ export class AiPanel extends Panel {
 
     constructor() {
         super("AI");
+        this.centerContent = true;
         const model = Model.getInstance();
         if (model.stage) {
             this.aiAuthInspector.init();

@@ -42,6 +42,21 @@ export class Panel extends EventDispatcher {
   vsbw: number = 50;
   protected heightMarker: PIXI.Graphics = new PIXI.Graphics();
 
+  /**
+   * Opt-in for panels whose content is laid out at fixed positions (forms): keep the
+   * content horizontally centered as the panel is resized, and widen the panel when its
+   * content grows wider than it. Only growth triggers the widening, so the user can still
+   * make the panel narrower afterwards (it then scrolls). Off for panels that lay out to
+   * their own width (hierarchy rows, library preview, timeline).
+   */
+  protected centerContent: boolean = false;
+  /** Space kept on each side of centered content. */
+  static readonly CONTENT_PADDING = 10;
+  /** Content width at the last check; -1 until the first one (which never widens, so a saved narrow width is kept). */
+  private lastContentWidth = -1;
+  private lastFitBgW = -1;
+  private fitFrame = 0;
+
   //private onBGMouseMoveBinded = this.onBGMouseMove.bind(this);
   private _lastBGMouseX: number = NaN;
   private _lastBGMouseY: number = NaN;
@@ -715,6 +730,14 @@ export class Panel extends EventDispatcher {
         }
       }
     }
+    if (this.centerContent) {
+      const userResizing = this.view === model.dragTargetPanel && model.mouseDown;
+      // Every frame while the width changes (smooth while dragging), otherwise a few times a second.
+      if (this.bgW !== this.lastFitBgW || ++this.fitFrame % 6 === 0) {
+        if (this.fitContentWidth(!userResizing)) changeMade = true;
+      }
+    }
+
     if (!Model.panelChangeMade && changeMade) {
       Model.panelChangeMade = true;
     }
@@ -722,6 +745,67 @@ export class Panel extends EventDispatcher {
     if (this.view.x > model.renderer!.width) {
       this.view.x = model.renderer!.width - this.bgW;
     }
+  }
+
+  /**
+   * Center `contents` horizontally, and (if `allowGrow`) widen the panel when the content has
+   * grown wider than the panel since the last check. Returns true if the panel was widened.
+   */
+  protected fitContentWidth(allowGrow: boolean): boolean {
+    this.lastFitBgW = this.bgW;
+    const bounds = this.measureContent();
+    if (!bounds) return false;
+
+    const pad = Panel.CONTENT_PADDING;
+    const scrollbarW = this.verticalScrollbar.visible ? this.vsbh : 0;
+    let grew = false;
+
+    if (allowGrow && this.lastContentWidth >= 0 && bounds.width > this.lastContentWidth + 1) {
+      const needed = Math.ceil(bounds.width + pad * 2 + scrollbarW);
+      const screenW = Model.getInstance().renderer?.width ?? Infinity;
+      if (needed > this.bgW) {
+        this.setBGSize(Math.min(needed, screenW), this.bgH);
+        // Keep the widened panel on screen.
+        if (this.view.x + this.bgW > screenW) {
+          this.view.x = Math.max(0, screenW - this.bgW);
+        }
+        this.lastFitBgW = this.bgW;
+        grew = true;
+      }
+    }
+    this.lastContentWidth = bounds.width;
+
+    const available = this.bgW - scrollbarW;
+    if (bounds.width + pad * 2 <= available) {
+      this.contents.x = Math.round((available - bounds.width) / 2 - bounds.x);
+      this.horizontalScrollbar.visible = false;
+    } else if (!this.horizontalScrollbar.visible) {
+      // Too wide to center but no scrollbar is driving it: align to the left padding.
+      this.contents.x = Math.round(pad - bounds.x);
+    }
+    return grew;
+  }
+
+  /**
+   * Bounds of the visible content in `contents` space, leaving out the height marker (a
+   * layout helper at x=0, not content). Null when there is nothing to measure.
+   */
+  private measureContent(): PIXI.Rectangle | null {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const p = new PIXI.Point();
+    for (const child of this.contents.children) {
+      if (child === this.heightMarker || !child.visible) continue;
+      const b = (child as PIXI.Container).getLocalBounds();
+      if (b.width <= 0 || b.height <= 0) continue;
+      child.transform.updateLocalTransform();
+      const m = child.transform.localTransform;
+      for (const [x, y] of [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]]) {
+        m.apply(p.set(x, y), p);
+        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+      }
+    }
+    return maxX > minX ? new PIXI.Rectangle(minX, minY, maxX - minX, maxY - minY) : null;
   }
 
   protected fixOutOfBounds() {

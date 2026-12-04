@@ -80,6 +80,7 @@ export class PropertiesPanel extends Panel {
 
   constructor(panelName: string) {
     super(panelName);
+    this.centerContent = true;
     let _y = 10;
 
     let model = Model.getInstance();
@@ -126,38 +127,6 @@ export class PropertiesPanel extends Panel {
   blurCallback() {
     let model = Model.getInstance();
     model.setInputFocused(PropertiesPanel.PANEL_NAME, false);
-  }
-
-  public setBGSize(_width: number, _height: number) {
-    super.setBGSize(_width, _height);
-    if (this.inspectors) {
-      let maxWidth = -10000;
-      for (let i = 0; i < this.inspectors.length; i++) {
-        let inspector: BaseInspector = this.inspectors[i];
-        let view = inspector.view;
-        if (view) {
-          if (view.width > maxWidth) {
-            maxWidth = view.width;
-          }
-        }
-      }
-      for (let i = 0; i < this.inspectors.length; i++) {
-        let inspector: BaseInspector = this.inspectors[i];
-        let view = inspector.view;
-        if (view) {
-          view.x = ((_width - maxWidth) / 2) - 10;
-        }
-      }
-    }
-
-    /*
-    let list: TextInput[] = this.inputFields;
-    if (list) {
-      for (let i = 0; i < list.length; i++) {
-        list[i].width = this.getInputLabelWidth();
-      }
-    }
-      */
   }
 
   getInputLabelWidth(): number {
