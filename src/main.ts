@@ -5,8 +5,6 @@
   git tag -d v1.0.3
   git push --delete origin v1.0.3
 
-
-  WE CAN NOT UPDATE ELECTRON BECAUSE THEY CANCELED THE ABILITY TO DRAG IN FILES!! THERE IS NO MORE ACCESS TO file.path
 */
 
 

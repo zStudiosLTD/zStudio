@@ -68,6 +68,22 @@ export function attachmentsFromPaths(paths: string[]): { attachments: ChatAttach
 }
 
 /** A pasted image has no file: save it, so the AI can import it or use it as a reference. */
+/**
+ * The image on the clipboard (a screenshot, an image copied in a browser), or null.
+ * Electron's clipboard became async and ClipboardItem-based (as in the web Clipboard
+ * API), and clipboard.readImage() was removed, so read the first image/* entry.
+ */
+export async function readClipboardImage(): Promise<NativeImage | null> {
+    for (const item of await clipboard.read()) {
+        const type = item.types.find((t) => t.startsWith("image/"));
+        if (!type) continue;
+        const blob = (await item.getType(type)) as Blob;
+        const img = nativeImage.createFromBuffer(Buffer.from(await blob.arrayBuffer()));
+        if (!img.isEmpty()) return img;
+    }
+    return null;
+}
+
 function savePastedImage(img: NativeImage): string {
     const dir = path.join(app.getPath("userData"), "chat-attachments");
     fs.mkdirSync(dir, { recursive: true });
@@ -399,8 +415,8 @@ export class AiChatHandler {
 
         // Cmd+V of an image (a screenshot etc.) in the chat's prompt box
         if (data.message === "chatPasteImage") {
-            const img = clipboard.readImage();
-            if (img.isEmpty()) return;
+            const img = await readClipboardImage().catch(() => null);
+            if (!img) return;
             try {
                 const fp = savePastedImage(img);
                 send(win, { message: "chatFileAttached", payload: { attachments: [imageAttachment(img, path.basename(fp), fp, false)] } });

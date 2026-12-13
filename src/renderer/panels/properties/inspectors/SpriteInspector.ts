@@ -24,6 +24,7 @@ import { AssetsMap } from "../../../utils/AssetsMap";
 import { MessageData } from "../../../../electron/PostMessageTypes";
 import { MainMsgReceiver } from "../../../MainMsgReceiver";
 import { FileDragManager } from "../../../utils/FileDragManager";
+import { replaceSpriteImageFromDrop } from "../../../utils/DroppedFileActions";
 import { PanelsManager } from "../../../PanelsManager";
 
 export class SpriteInspector extends BaseInspector {
@@ -165,13 +166,9 @@ export class SpriteInspector extends BaseInspector {
 
         );
         FileDragManager.getInstance().addTarget(filePathObj.input, (files: FileList) => {
-            const file = files[0];
-            if (file) {
-                const filePath = file.path;
-                LoaderUtils.replaceImage(filePath, target as PIXI.Sprite, () => {
-                    GlobalEventDispatcher.getInstance().dispatchEvent("FORCE_RENDER");
-                });
-            }
+            replaceSpriteImageFromDrop(files, target as PIXI.Sprite, () => {
+                GlobalEventDispatcher.getInstance().dispatchEvent("FORCE_RENDER");
+            });
         });
         this.filPathField = filePathObj.input;
         ComponentUtils.attachToolTip(filePathObj.header, "attributesPanel.selectImg");

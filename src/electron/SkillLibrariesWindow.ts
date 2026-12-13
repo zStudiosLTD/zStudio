@@ -107,8 +107,8 @@ export class SkillLibrariesWindow {
             return this.listForDialog();
         });
         ipcMain.handle(CH.reveal, (_e, p: string) => shell.showItemInFolder(p));
-        ipcMain.handle(CH.copyPrompt, () => {
-            clipboard.writeText(buildLibraryPrompt());
+        ipcMain.handle(CH.copyPrompt, async () => {
+            await clipboard.writeText(buildLibraryPrompt());
             return true;
         });
         ipcMain.handle(CH.starter, async () => {

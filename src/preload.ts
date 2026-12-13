@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, IpcRendererEvent } from "electron";
+import { contextBridge, ipcRenderer, IpcRendererEvent, webUtils } from "electron";
 
 contextBridge.exposeInMainWorld("electron", {
     // Send data from renderer → main
@@ -23,6 +23,10 @@ contextBridge.exposeInMainWorld("electron", {
             ipcRenderer.removeListener("data-from-main", listener);
         };
     },
+
+    // Absolute path of a dropped/pasted/picked File ("" if it has none). Replaces the
+    // File.path that Electron 32 removed; webUtils is only available here, not in the page.
+    getPathForFile: (file: File): string => webUtils.getPathForFile(file),
 
     // Alias used by renderer.ts
     onMessage: (callback: (data: any) => void): void => {

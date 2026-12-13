@@ -1,4 +1,5 @@
 import { PanelsManager } from "./PanelsManager";
+import { pathOf } from "./utils/FilePaths";
 import { MessageData } from "../electron/PostMessageTypes";
 import { Model } from "./Model";
 
@@ -304,7 +305,7 @@ export class AiChatOverlay {
             e.preventDefault();
             e.stopPropagation();
             this.el.classList.remove("aic-drop-target");
-            const paths = Array.from(e.dataTransfer?.files ?? []).map((f) => (f as any).path as string).filter(Boolean);
+            const paths = Array.from(e.dataTransfer?.files ?? []).map((f) => pathOf(f)).filter(Boolean);
             if (paths.length) Model.getInstance().electron?.fromBrowser({ message: "chatAttachPaths", payload: { paths } } as MessageData);
         });
 
@@ -313,7 +314,7 @@ export class AiChatOverlay {
         this.promptEl.addEventListener("paste", (e) => {
             const cd = e.clipboardData;
             if (!cd) return;
-            const paths = Array.from(cd.files ?? []).map((f) => (f as any).path as string).filter(Boolean);
+            const paths = Array.from(cd.files ?? []).map((f) => pathOf(f)).filter(Boolean);
             if (paths.length) {
                 e.preventDefault();
                 Model.getInstance().electron?.fromBrowser({ message: "chatAttachPaths", payload: { paths } } as MessageData);

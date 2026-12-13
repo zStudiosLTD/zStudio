@@ -6,7 +6,7 @@
     "email": "jonzohar@zstudiosltd.com"
   },
   "productName": "zStudio",
-  "version": "2.7.1",
+  "version": "2.7.2",
   "main": "bin/main.js",
   "build": {
     "publish": [
@@ -88,7 +88,7 @@
     "build-and-start": "npm run build && npm run copy-assets && npm start",
     "package-mac": "node scripts/fetch-sd-cpp.js mac && npm run build-prod && npm run copy-assets && electron-builder --mac --publish always --universal",
     "notarize": "node notarize.js",
-    "postinstall": "electron-builder install-app-deps",
+    "postinstall": "install-electron && electron-builder install-app-deps",
     "package-win": "node scripts/fetch-sd-cpp.js win && npm run build-prod && npm run copy-assets && npx electron-builder --win --x64 --publish always",
     "package-linux": "node scripts/fetch-sd-cpp.js linux && npm run build-prod && npm run copy-assets && npx electron-builder --linux --x64 --publish always",
     "package": "npm run package-mac",
@@ -131,7 +131,7 @@
     "@types/node": "^20.14.11",
     "@types/uuid": "^10.0.0",
     "copyfiles": "^2.4.1",
-    "electron": "31.7.6",
+    "electron": "45.7.0",
     "electron-builder": "^26.0.12",
     "electron-osx-sign": "^0.6.0",
     "electron-rebuild": "^3.2.9",

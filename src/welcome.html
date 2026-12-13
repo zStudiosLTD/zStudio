@@ -463,8 +463,10 @@
       e.preventDefault();
       if (e.dataTransfer && e.dataTransfer.files.length > 0) {
         for (const file of e.dataTransfer.files) {
-          if (file.path && file.path.endsWith('.json')) {
-            window.electron.fromBrowser({ message: "openScene", payload: file.path });
+          // File.path was removed in Electron 32; the preload exposes webUtils.getPathForFile.
+          const filePath = window.electron.getPathForFile(file);
+          if (filePath && filePath.endsWith('.json')) {
+            window.electron.fromBrowser({ message: "openScene", payload: filePath });
           }
         }
       }

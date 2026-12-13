@@ -14,6 +14,7 @@ import { LoaderUtils } from "../../../utils/LoaderUtils";
 import { MessageData } from "../../../../electron/PostMessageTypes";
 import { PanelsManager } from "../../../PanelsManager";
 import { FileDragManager } from "../../../utils/FileDragManager";
+import { loadFontJsonFromFile } from "../../../utils/DroppedFileActions";
 import { DropShadowFilter } from "@pixi/filter-drop-shadow";
 import { SelectionManager } from "../../../entities/SelectionManager";
 import { DefaultFontStyleUndoData, TextStyleUndoData, UndoManager, UndoTaskType } from "../../../UndoManager";
@@ -94,16 +95,13 @@ export class TextInspectorPanel extends BaseInspector {
 
 
       let fnc = (file: File) => {
-        if (file.type === "application/json" || file.name.endsWith(".json") === true) {
-          //DebugUtils.log("Selected file:", file.name);
-          LoaderUtils.loadTextJson(file.path, textController as TextController, (style: PIXI.TextStyle) => {
-            GlobalEventDispatcher.getInstance().dispatchEvent(
-              "TEXT_PROPERTIES_CHANGED",
-              { target: tf!, recordUndo: true }
-            );
-            this.dispatchEvent("RE_RENDER", target);
-          });
-        }
+        loadFontJsonFromFile(file, textController as TextController, (style: PIXI.TextStyle) => {
+          GlobalEventDispatcher.getInstance().dispatchEvent(
+            "TEXT_PROPERTIES_CHANGED",
+            { target: tf!, recordUndo: true }
+          );
+          this.dispatchEvent("RE_RENDER", target);
+        });
       };
       let stopBTN = ComponentUtils.createButton("Load font JSON");
       this.view.addChild(stopBTN.view);

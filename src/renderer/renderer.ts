@@ -31,6 +31,7 @@ import { ParticleController } from "./entities/ParticleController";
 import { SpineController } from "./entities/SpineController";
 import { AnimatedSpriteController } from "./entities/AnimatedSpriteController";
 import { FileDragManager } from "./utils/FileDragManager";
+import { handleStageDrop, handleStagePaste } from "./FileDropHandlers";
 import { McpRenderer } from "./McpRenderer";
 import { FloatingToolTip } from "./components/FloatingToolTip";
 import { ToolTip } from "./components/ToolTip";
@@ -46,6 +47,7 @@ declare global {
       onMessage: (callback: (data: any) => void) => void;
       onMcpRequest: (callback: (data: { message: string; payload: any; callId: string }) => void) => void;
       mcpReply: (callId: string, result: any) => void;
+      getPathForFile: (file: File) => string;
     };
   }
 }
@@ -280,93 +282,9 @@ window.addEventListener("mouseup", (event) => {
   model.mouseDown = false;
 });
 
-window.addEventListener("drop", (e) => {
-  e.preventDefault();
-  let model = Model.getInstance();
-  model.mouseX = e.clientX;
-  model.mouseY = e.clientY;
-  model.mouseOverPanel = isMouseOverPanel(e.clientX, e.clientY);
-  if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-    FileDragManager.getInstance().passToDragTargets(e.clientX, e.clientY, e.dataTransfer.files);
-  }
-
-
-  if (!model.mouseOverPanel && e.dataTransfer && e.dataTransfer.files.length > 0) {
-    let lastEnt: PIXI.Container = HierarchyManager.getInstance().getTop();
-    const draggedFiles: string[] = [];
-    for (let i = 0; i < e.dataTransfer.files.length; i++) {
-      draggedFiles.push(e.dataTransfer.files[i].path);
-    }
-    if (SpriteController.containsSprite(lastEnt) || ParticleController.containsParticle(lastEnt) || SpineController.containsSpine(lastEnt)) {
-      FloatingToolTip.createTooltip("floatingToolTip.cannot_add_asset_inside_asset");
-      return;
-    }
-    const dataToSend: MessageData = { message: "checkDraggedFiles", payload: draggedFiles };
-    model.electron.fromBrowser(dataToSend);
-  }
-});
-
-document.addEventListener("paste", (e) => {
-  let model = Model.getInstance();
-  if (model.isInputFocused()) {
-    return;
-  }
-  e.preventDefault();
-
-  model.mouseOverPanel = isMouseOverPanel(model.mouseX, model.mouseY);
-
-  if (e.clipboardData && e.clipboardData.files.length > 0) {
-    if (!model.mouseOverPanel) {
-      let lastEnt: PIXI.Container = HierarchyManager.getInstance().getTop();
-      if (SpriteController.containsSprite(lastEnt) || ParticleController.containsParticle(lastEnt) || SpineController.containsSpine(lastEnt)) {
-        FloatingToolTip.createTooltip("floatingToolTip.cannot_add_asset_inside_asset");
-        return;
-      }
-      let pastedFiles: string[] = [];
-      let loadedCount = 0;
-      const fileCount = e.clipboardData.files.length;
-      const filesFromDisk: File[] = [];
-      const filesFromWeb: File[] = [];
-      for (let i = 0; i < fileCount; i++) {
-        const file = e.clipboardData.files[i];
-        if (file.path.trim() !== "") {
-          filesFromDisk.push(file);
-        }
-        else {
-          filesFromWeb.push(file);
-        }
-        /*
-        
-        */
-      }
-      if (filesFromDisk.length > 0) {
-        const dataToSend: MessageData = { message: "checkDraggedFiles", payload: filesFromDisk.map(f => f.path) };
-        model.electron.fromBrowser(dataToSend);
-      }
-      if (filesFromWeb.length > 0) {
-        for (let webFile of filesFromWeb) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            pastedFiles.push(reader.result as string);
-            loadedCount++;
-            if (loadedCount === filesFromWeb.length) {
-              const dataToSend: MessageData = { message: "savePastedImages", payload: pastedFiles };
-              model.electron.fromBrowser(dataToSend);
-            }
-          };
-          reader.readAsDataURL(webFile);
-        }
-      }
-      // Send message to main process to clear the clipboard
-      if (fileCount == 0) {
-        return;
-      }
-      const clearClipboardData: MessageData = { message: "clearClipboard" };
-      model.electron.fromBrowser(clearClipboardData);
-    }
-  }
-
-});
+// Files dropped or pasted onto the stage: see FileDropHandlers.ts.
+window.addEventListener("drop", (e) => handleStageDrop(e, isMouseOverPanel));
+document.addEventListener("paste", (e) => handleStagePaste(e, isMouseOverPanel));
 
 /**/
 window.addEventListener("dragover", (e) => {
