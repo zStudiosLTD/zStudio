@@ -4,6 +4,7 @@ import {
     cancelLocalGeneration, describeProgress, findCompanions, generateLocalImage, getLocalModels, isRunnerAvailable,
     modelFromFile, removeLocalModel, sendLocalImageModels, upsertLocalModel, validateModel,
 } from "./ai/LocalImageModels";
+import { isolatedWebPreferences } from "./IsolatedWindow";
 
 // Panels → Local Image Models…: add model files the user downloaded (e.g. from Hugging
 // Face), fix their companion files, tune defaults, and test them. No license required.
@@ -62,7 +63,7 @@ export class LocalImageModelsWindow {
             title: "Local Image Models",
             minimizable: false,
             maximizable: false,
-            webPreferences: { nodeIntegration: true, contextIsolation: false },
+            webPreferences: isolatedWebPreferences(),
             ...(bounds && parent
                 ? { parent, x: Math.round(bounds.x + (bounds.width - width) / 2), y: Math.round(bounds.y + (bounds.height - height) / 2) }
                 : {}),
@@ -205,7 +206,7 @@ const HTML = `<!DOCTYPE html>
     </ul>
   </details>
 <script>
-  const { ipcRenderer } = require('electron');
+  const ipcRenderer = window.zsIpc; // popup-preload.ts: IPC on this window's channels only
   let state = null;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const save = async (m) => render(await ipcRenderer.invoke('${CH.update}', m));

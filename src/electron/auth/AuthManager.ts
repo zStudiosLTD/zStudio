@@ -9,6 +9,8 @@ import { AuthWindow } from "./AuthWindow";
 import { LicenseFeaturesManager } from "../LicenseFeaturesManager";
 import { AuthMessageSender } from "./AuthMessageSender";
 import { TopMenu } from "../TopMenu";
+import { ManagedPolicy } from "../ManagedPolicy";
+import { SecureStore } from "../SecureStore";
 
 // Set ZSTUDIO_SERVER_URL to run against another server, e.g. your own:
 //   ZSTUDIO_SERVER_URL=https://my-zstudio-server.example.com npm start
@@ -41,6 +43,11 @@ export class AuthManager {
     /** Validates the stored login (refreshing it silently if possible) and
      *  updates the feature set. Returns whether the user is signed in. */
     static async runAccountFlow(win: BrowserWindow | null): Promise<{ signedIn: boolean; tokenExpired?: boolean }> {
+        // Enterprise policy without cloud: stay signed out and don't contact the server.
+        if (!ManagedPolicy.cloudAllowed()) {
+            LicenseFeaturesManager.setSignedIn(false);
+            return { signedIn: false };
+        }
         let token = AuthManager.getToken();
         if (!token) token = await AuthManager.silentReLogin();
         if (!token) {
@@ -68,25 +75,15 @@ export class AuthManager {
         await AppUpdater.getInstance().checkForUpdates(progressCb, userPrompt, SERVER_URL);
     }
 
-    private static get passwordPath(): string {
-        return path.join(app.getPath("userData"), "zstudio_auth_pw.json");
-    }
 
+    /** Kept (encrypted) so an expired session can sign in again quietly. */
     static savePassword(password: string): void {
-        try {
-            fs.writeFileSync(AuthManager.passwordPath, JSON.stringify({ password }), "utf-8");
-        } catch { /* ignore */ }
+        void SecureStore.set("authPassword", password);
     }
 
     static getPassword(): string | null {
-        try {
-            if (!fs.existsSync(AuthManager.passwordPath)) return null;
-            const raw = fs.readFileSync(AuthManager.passwordPath, "utf-8");
-            const json = JSON.parse(raw);
-            return typeof json.password === "string" && json.password.length > 0 ? json.password : null;
-        } catch {
-            return null;
-        }
+        const password = SecureStore.get("authPassword");
+        return password && password.length > 0 ? password : null;
     }
 
     /**
@@ -95,6 +92,7 @@ export class AuthManager {
      * Uses the saved email + password (POST /login).
      */
     static async silentReLogin(): Promise<string | null> {
+        if (!ManagedPolicy.cloudAllowed()) return null;
         const email = AuthManager.getUserEmail();
         const password = AuthManager.getPassword();
         if (email && password) {
@@ -107,45 +105,21 @@ export class AuthManager {
         return null; // login JWT could not be recovered
     }
 
-    private static get tokenPath(): string {
-        return path.join(app.getPath("userData"), "zstudio_auth_token.json");
-    }
 
     // ─── Token Storage ────────────────────────────────────────────────────────
 
     static saveToken(token: string): void {
-        try {
-            fs.writeFileSync(
-                AuthManager.tokenPath,
-                JSON.stringify({ token, savedAt: Date.now() }),
-                "utf-8"
-            );
-        } catch (err) {
-            console.error("[AuthManager] Failed to save token:", err);
-        }
+        void SecureStore.set("authToken", token);
     }
 
     static getToken(): string | null {
-        try {
-            if (!fs.existsSync(AuthManager.tokenPath)) return null;
-            const raw = fs.readFileSync(AuthManager.tokenPath, "utf-8");
-            const json = JSON.parse(raw);
-            return typeof json.token === "string" && json.token.length > 10
-                ? json.token
-                : null;
-        } catch {
-            return null;
-        }
+        if (!ManagedPolicy.cloudAllowed()) return null; // no token means no call to the zStudio server can authenticate
+        const token = SecureStore.get("authToken");
+        return token && token.length > 10 ? token : null;
     }
 
     static clearToken(): void {
-        try {
-            if (fs.existsSync(AuthManager.tokenPath)) {
-                fs.unlinkSync(AuthManager.tokenPath);
-            }
-        } catch (err) {
-            console.error("[AuthManager] Failed to clear token:", err);
-        }
+        SecureStore.clear("authToken");
     }
 
     static isLoggedIn(): boolean {
@@ -160,6 +134,7 @@ export class AuthManager {
 
     /** Register with email + password. Returns error string on failure, null on success (token saved). */
     static async register(email: string, password: string): Promise<string | null> {
+        if (!ManagedPolicy.cloudAllowed()) return ManagedPolicy.DISABLED_MESSAGE;
         try {
             const res = await fetch(`${SERVER_URL}/register`, {
                 method: "POST",
@@ -179,6 +154,7 @@ export class AuthManager {
 
     /** Request a password-reset email. Returns error string on failure, null on success. */
     static async forgotPassword(email: string): Promise<string | null> {
+        if (!ManagedPolicy.cloudAllowed()) return ManagedPolicy.DISABLED_MESSAGE;
         try {
             const res = await fetch(`${SERVER_URL}/forgot-password`, {
                 method: "POST",
@@ -196,6 +172,7 @@ export class AuthManager {
 
     /** Sign in with email + password. Returns error string on failure, null on success (token saved). */
     static async emailLogin(email: string, password: string): Promise<string | null> {
+        if (!ManagedPolicy.cloudAllowed()) return ManagedPolicy.DISABLED_MESSAGE;
         try {
             const res = await fetch(`${SERVER_URL}/login`, {
                 method: "POST",
@@ -276,9 +253,7 @@ export class AuthManager {
     }
 
     static clearPassword(): void {
-        try {
-            if (fs.existsSync(AuthManager.passwordPath)) fs.unlinkSync(AuthManager.passwordPath);
-        } catch { /* ignore */ }
+        SecureStore.clear("authPassword");
     }
 
     // ─── Menu ─────────────────────────────────────────────────────────────────
@@ -306,6 +281,7 @@ export class AuthManager {
     }
 
     static handleDeepLink(url: string, win: BrowserWindow | null = null): void {
+        if (!ManagedPolicy.cloudAllowed()) return; // ignore zstudio://auth sign-in links
         try {
             const parsed = new URL(url);
             if (parsed.hostname === "auth") {

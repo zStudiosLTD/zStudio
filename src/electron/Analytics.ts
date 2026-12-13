@@ -2,6 +2,7 @@ import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import { readBuildConfig } from './BuildConfig';
+import { ManagedPolicy } from "./ManagedPolicy";
 
 type AnalyticsEvent = { name: string; params: Record<string, any> };
 
@@ -24,7 +25,8 @@ export class Analytics {
 
     /** The user's choice (Help → Send Anonymous Usage Statistics). On unless turned off. */
     static isUserEnabled(): boolean {
-        if (process.env.ZSTUDIO_DISABLE_TELEMETRY === '1') return false;
+        // Enterprise policy (policy file or ZSTUDIO_DISABLE_TELEMETRY=1) wins over the user's choice.
+        if (!ManagedPolicy.telemetryAllowed()) return false;
         try {
             if (fs.existsSync(this.prefsPath)) {
                 return JSON.parse(fs.readFileSync(this.prefsPath, 'utf-8')).enabled !== false;
@@ -34,6 +36,7 @@ export class Analytics {
     }
 
     static setUserEnabled(enabled: boolean): void {
+        if (!ManagedPolicy.telemetryAllowed()) enabled = false;
         try { fs.writeFileSync(this.prefsPath, JSON.stringify({ enabled }), 'utf-8'); } catch { /* ignore */ }
         if (!enabled) {
             // Drop anything queued so nothing is sent after opting out.

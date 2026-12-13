@@ -80,10 +80,11 @@
   },
   "scripts": {
     "notices": "node scripts/generate-third-party-notices.js",
+    "sbom": "node scripts/generate-sbom.js",
     "strip-logs": "node scripts/strip-console-logs.js",
     "start": "electron --remote-debugging-port=9222 .",
-    "build": "tsc && webpack --config webpack.config.js && shx cp src/index.html bin/ && shx cp src/welcome.html bin/ && shx cp src/iframe.html bin/ && shx cp src/auth.html bin/ && shx cp src/electron/popup.html bin/electron/ && shx cp node_modules/zimporter-pixi/dist/zimporter-pixi.min.js bin/electron/",
-    "build-prod": "tsc -p tsconfig.prod.json && webpack --config webpack.config.js --mode production && shx cp src/index.html bin/ && shx cp src/welcome.html bin/ && shx cp src/iframe.html bin/ && shx cp src/auth.html bin/ && shx cp src/electron/popup.html bin/electron/ && shx cp node_modules/zimporter-pixi/dist/zimporter-pixi.min.js bin/electron/ && node scripts/clean-maps.js",
+    "build": "tsc && webpack --config webpack.config.js && shx cp src/index.html bin/ && shx cp src/welcome.html bin/ && shx cp src/iframe.html bin/ && shx cp src/auth.html bin/ && shx cp src/popup-preload.js bin/ && shx cp src/electron/popup.html bin/electron/ && shx cp node_modules/zimporter-pixi/dist/zimporter-pixi.min.js bin/electron/",
+    "build-prod": "tsc -p tsconfig.prod.json && webpack --config webpack.config.js --mode production && shx cp src/index.html bin/ && shx cp src/welcome.html bin/ && shx cp src/iframe.html bin/ && shx cp src/auth.html bin/ && shx cp src/popup-preload.js bin/ && shx cp src/electron/popup.html bin/electron/ && shx cp node_modules/zimporter-pixi/dist/zimporter-pixi.min.js bin/electron/ && node scripts/clean-maps.js",
     "copy-assets": "shx rm -rf bin/assets && shx mkdir -p bin/assets && shx cp -R assets/. bin/assets/",
     "build-and-start": "npm run build && npm run copy-assets && npm start",
     "package-mac": "node scripts/fetch-sd-cpp.js mac && npm run build-prod && npm run copy-assets && electron-builder --mac --publish always --universal",
@@ -98,7 +99,7 @@
     "fetch-sd": "node scripts/fetch-sd-cpp.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@pixi-spine/all-4.0": "^4.0.4",
     "@pixi-spine/base": "^4.0.5",
     "@pixi-spine/loader-base": "^4.0.5",
@@ -109,7 +110,6 @@
     "@pixi/filter-drop-shadow": "^5.2.0",
     "@pixi/particle-emitter": "^5.0.8",
     "@pixi/ui": "^1.1.3",
-    "bytenode": "^1.5.7",
     "dotenv": "^16.5.0",
     "electron-devtools-installer": "^4.0.0",
     "electron-log": "^5.4.1",
@@ -119,24 +119,20 @@
     "openai": "^6.38.0",
     "path-browserify": "^1.0.1",
     "pixi.js": "^7.4.2",
-    "uuid": "^10.0.0",
+    "uuid": "^11.1.1",
     "xml2js": "^0.6.2",
     "zimporter-pixi": "^1.0.99"
   },
   "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@electron/notarize": "^3.0.1",
-    "@types/electron": "^1.6.10",
     "@types/jest": "^30.0.0",
     "@types/mathjs": "^9.4.1",
     "@types/node": "^20.14.11",
-    "@types/uuid": "^10.0.0",
-    "copyfiles": "^2.4.1",
     "electron": "45.7.0",
-    "electron-builder": "^26.0.12",
+    "electron-builder": "^26.18.0",
     "electron-osx-sign": "^0.6.0",
-    "electron-rebuild": "^3.2.9",
     "fs-extra": "^11.3.0",
-    "javascript-obfuscator": "^4.1.1",
     "jest": "^30.5.2",
     "jest-canvas-mock": "^2.5.8",
     "jest-environment-jsdom": "^30.5.2",
@@ -154,5 +150,9 @@
     "type": "git",
     "url": "https://github.com/zStudiosLTD/zStudio.git"
   },
-  "homepage": "https://zstudiosltd.com"
+  "homepage": "https://zstudiosltd.com",
+  "overrides": {
+    "brace-expansion@<1.1.22": "^1.1.22",
+    "tar@>=7.0.0 <8.0.2": "^8.1.8"
+  }
 }

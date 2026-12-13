@@ -3,6 +3,8 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { SERVER_URL } from "./auth/AuthManager";
+import { ManagedPolicy } from "./ManagedPolicy";
+import { Analytics } from "./Analytics";
 
 export interface CrashErrorInfo {
     message: string;
@@ -60,7 +62,11 @@ export class CrashReporter {
         } catch (writeErr) {
             console.error("[CrashReporter] Failed to write crash report:", writeErr);
         }
-        CrashReporter.sendToServer(source, report);
+        // The report is always kept locally. It's only sent when the user allows usage
+        // statistics (Help menu) and no enterprise policy turns telemetry or the cloud off.
+        if (Analytics.isUserEnabled() && ManagedPolicy.cloudAllowed()) {
+            CrashReporter.sendToServer(source, report);
+        }
     }
 
     // Fire-and-forget POST to the license server. Deduped and fully swallowed — reporting

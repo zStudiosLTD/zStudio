@@ -53,3 +53,16 @@ export const webContents = {};
 export const nativeImage = {
   createFromPath: jest.fn(() => ({ getSize: () => ({ width: 0, height: 0 }), toDataURL: () => "data:image/png;base64,AAAA" })),
 };
+
+// safeStorage stand-in: "encrypts" by prefixing and base64-encoding, so tests can tell
+// ciphertext from plain text. Flip isAsyncEncryptionAvailable to test the fallback.
+export const safeStorage = {
+  isAsyncEncryptionAvailable: jest.fn(async () => true),
+  getSelectedStorageBackend: jest.fn(() => "gnome_libsecret"),
+  encryptStringAsync: jest.fn(async (s: string) => Buffer.from("ENC:" + Buffer.from(s, "utf-8").toString("base64"))),
+  decryptStringAsync: jest.fn(async (b: Buffer) => {
+    const str = b.toString("utf-8");
+    if (!str.startsWith("ENC:")) throw new Error("not encrypted by safeStorage");
+    return { result: Buffer.from(str.slice(4), "base64").toString("utf-8"), shouldReEncrypt: false };
+  }),
+};

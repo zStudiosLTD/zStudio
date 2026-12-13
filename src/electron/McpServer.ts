@@ -16,6 +16,7 @@ import { RegisterAction, RegisterCore, relay, ToolHost } from "./mcp/ToolHost";
 import { registerCoreTools } from "./mcp/core";
 import { registerActionTools } from "./mcp/actions";
 import { ActionTool, CoreTool, TabHostRequest } from "./mcp/ToolNames";
+import { ManagedPolicy } from "./ManagedPolicy";
 
 // Kept importable from here for main.ts and the tests.
 export { handleMcpReply, ipcTimeoutMessage } from "./mcp/Ipc";
@@ -207,6 +208,8 @@ export class McpServer {
     // ─── Lifecycle ────────────────────────────────────────────────────────────
 
     start(win: BrowserWindow) {
+        // Enterprise policy can turn the local MCP server off entirely.
+        if (!ManagedPolicy.mcpServerAllowed()) return;
         this.started = true;
         this.win = win;
 

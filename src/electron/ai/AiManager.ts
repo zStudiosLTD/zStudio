@@ -2,6 +2,8 @@ import { app, nativeImage } from "electron";
 import * as path from "path";
 import * as os from "os";
 import { AuthManager, SERVER_URL } from "../auth/AuthManager";
+import { ManagedPolicy } from "../ManagedPolicy";
+
 const fs = require("fs");
 
 export interface GenerateServerPayload {
@@ -78,6 +80,7 @@ export class AiManager {
         localSourcePath?: string,
         localSourcePaths?: string[]
     ): Promise<{ localPath: string; creditsRemaining: number; creditsCharged?: number; width?: number; height?: number; transparentBackground?: boolean } | null> {
+        if (!ManagedPolicy.cloudAllowed()) return null; // enterprise policy: no zStudio server
         let token = AuthManager.getToken();
         if (!token) token = await AuthManager.silentReLogin();
         if (!token) return null;
@@ -140,6 +143,7 @@ export class AiManager {
      *  decides which models are offered, so a model change needs no app release).
      *  Null if the server can't be reached. */
     static async getAiPrices(): Promise<({ images: Record<string, number>; transparentByModel: Record<string, number>; transparentBackgroundCredits: number | null; chatStep: Record<string, number> ; chatModels: ChatMenuModel[]; chatDefaultModelId: string | null }) | null> {
+        if (!ManagedPolicy.cloudAllowed()) return null; // enterprise policy: no zStudio server
         const get = async (path: string): Promise<any | null> => {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 8000);
@@ -174,6 +178,7 @@ export class AiManager {
     }
 
     static async getCreditPacks(): Promise<Array<{ id: string; credits: number; priceUsdCents: number; label: string }> | null> {
+        if (!ManagedPolicy.cloudAllowed()) return null; // enterprise policy: no zStudio server
         try {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 8000);
@@ -194,6 +199,7 @@ export class AiManager {
     }
 
     static async getPurchaseCheckoutUrl(packId?: string): Promise<string | null> {
+        if (!ManagedPolicy.cloudAllowed()) return null; // enterprise policy: no zStudio server
         let token = AuthManager.getToken();
         if (!token) token = await AuthManager.silentReLogin();
         if (!token) return null;
@@ -216,6 +222,7 @@ export class AiManager {
     }
 
     static async getBalance(): Promise<{ balance: number } | null> {
+        if (!ManagedPolicy.cloudAllowed()) return null; // enterprise policy: no zStudio server
             let token = AuthManager.getToken();
             if (!token) token = await AuthManager.silentReLogin();
             if (!token) {

@@ -1,5 +1,6 @@
 import { BrowserWindow, dialog, ipcMain, shell } from "electron";
 import { addSource, getSources, removeSource } from "./UserComponents";
+import { isolatedWebPreferences } from "./IsolatedWindow";
 
 // Components → Add/Remove…: lists everything the user has attached, including sources that
 // are currently missing or corrupt so they can be removed. Same popup approach as
@@ -35,7 +36,7 @@ export class UserComponentsWindow {
             title: "Your Components",
             minimizable: false,
             maximizable: false,
-            webPreferences: { nodeIntegration: true, contextIsolation: false },
+            webPreferences: isolatedWebPreferences(),
             ...(bounds && parent
                 ? { parent, x: Math.round(bounds.x + (bounds.width - width) / 2), y: Math.round(bounds.y + (bounds.height - height) / 2) }
                 : {}),
@@ -106,7 +107,7 @@ const HTML = `<!DOCTYPE html>
     <button id="addFile">Add placements.json…</button>
   </div>
 <script>
-  const { ipcRenderer } = require('electron');
+  const ipcRenderer = window.zsIpc; // popup-preload.ts: IPC on this window's channels only
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const STATUS = {
     missing: 'Not found on disk, so it isn\\u2019t in the Components menu.',

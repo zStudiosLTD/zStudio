@@ -1,6 +1,7 @@
 import { BrowserWindow, clipboard, dialog, ipcMain, shell } from "electron";
 import { getSkills } from "./AiSkills";
 import { addLibrary, getConnectedLibraries, removeLibrary, writeStarterLibrary } from "./SkillLibraries";
+import { isolatedWebPreferences } from "./IsolatedWindow";
 
 // Help → AI Skill Libraries: lists connected skill libraries and lets the user add
 // (folder or single .md file), remove, reveal, or scaffold a starter library.
@@ -74,7 +75,7 @@ export class SkillLibrariesWindow {
             title: "AI Skill Libraries",
             minimizable: false,
             maximizable: false,
-            webPreferences: { nodeIntegration: true, contextIsolation: false },
+            webPreferences: isolatedWebPreferences(),
             ...(bounds && parent
                 ? { parent, x: Math.round(bounds.x + (bounds.width - width) / 2), y: Math.round(bounds.y + (bounds.height - height) / 2) }
                 : {}),
@@ -195,7 +196,7 @@ description: The container hierarchy we use for slot machines. Load before build
     <p><button id="copyPrompt">Copy prompt for your AI tool</button> <span id="copied" style="color:#86efac;"></span></p>
   </details>
 <script>
-  const { ipcRenderer } = require('electron');
+  const ipcRenderer = window.zsIpc; // popup-preload.ts: IPC on this window's channels only
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   function render(libs) {
     const list = document.getElementById('list');

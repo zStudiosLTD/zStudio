@@ -1,6 +1,7 @@
 import { BrowserWindow } from "electron";
 import { LicenseFeatures } from "../Interfaces";
 import { featuresFor } from "../shared/OpenSourceFeatures";
+import { ManagedPolicy } from "./ManagedPolicy";
 
 /**
  * Holds which features are available. There are no plans: local features are
@@ -18,6 +19,8 @@ export class LicenseFeaturesManager {
 
     /** Call whenever the user signs in or out. Broadcasts the new feature set. */
     static setSignedIn(signedIn: boolean): void {
+        // Cloud features need an account; an enterprise policy without cloud never signs in.
+        signedIn = signedIn && ManagedPolicy.cloudAllowed();
         this.signedIn = signedIn;
         const features = featuresFor(signedIn);
         this.win?.webContents.send("data-from-main", { message: "licenseFeatures", payload: features } as any);

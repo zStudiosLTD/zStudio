@@ -5,6 +5,7 @@ import * as path from "path";
 import { app, dialog } from "electron";
 import { SceneData } from "../../Interfaces";
 import { OpenAiImageGeneration } from "./OpenAiImageGeneration";
+import { ManagedPolicy } from "../ManagedPolicy";
 
 // The AI must produce a SceneData JSON that can be fed directly into EditorImport.loadHierarchy(),
 // the same way the paste-from-clipboard flow works.
@@ -424,6 +425,7 @@ export class AiHierarchyGeneration {
   }
 
   static async generateHierarchy(prompt: string, apiKey: string): Promise<SceneData | null> {
+    if (!ManagedPolicy.cloudAllowed()) throw new Error(ManagedPolicy.DISABLED_MESSAGE);
     const openai = new OpenAI({ apiKey });
 
     try {

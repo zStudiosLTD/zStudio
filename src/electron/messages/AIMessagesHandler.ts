@@ -23,6 +23,8 @@ import { Analytics } from "../Analytics";
 import { AiManager } from "../ai/AiManager";
 import { describeProgress, generateFromPanel, isLocalModelId, NO_CLOUD_MESSAGE, resolveImageModelId, sendLocalImageModels } from "../ai/LocalImageModels";
 import { LicenseFeaturesManager } from "../LicenseFeaturesManager";
+import { ManagedPolicy } from "../ManagedPolicy";
+import { notify } from "../UserNotices";
 
 export class AIMessagesHandler {
     static async handle(data: MessageData, win: BrowserWindow | null = null): Promise<void> {
@@ -146,6 +148,11 @@ export class AIMessagesHandler {
         }
         if (data.message === "aiHierarchyPrompt") {
             const prompt: string = data.payload;
+            if (!ManagedPolicy.cloudAllowed()) {
+                notify({ type: "info", message: ManagedPolicy.DISABLED_MESSAGE }, win);
+                win!.webContents.send("data-from-main", { message: "aiHierarchyFailed" } as MessageData);
+                return;
+            }
             try {
                 let openAiKey = FileUtils.getOpenAiApiKey();
                 if (!openAiKey) {

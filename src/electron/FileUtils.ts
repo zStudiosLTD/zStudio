@@ -14,6 +14,7 @@ import { MessageData } from "./PostMessageTypes";
 import { MainWatermark } from "./MainWatermark";
 import { Analytics } from "./Analytics";
 
+import { SecureStore } from "./SecureStore";
 
 export class FileUtils {
   static copiedAssets: string = "";
@@ -1435,43 +1436,20 @@ export class FileUtils {
   }
 
   static getOpenAiApiKey(): string | null {
-    const userData = app.getPath('userData');
-    const apiKeyPath = path.join(userData, "openai_api_key.json");
-    let apiKey: string | undefined;
-    if (fs.existsSync(apiKeyPath)) {
-      const data = fs.readFileSync(apiKeyPath, "utf-8");
-      try {
-        const json = JSON.parse(data);
-        apiKey = json.apiKey;
-
-        //check that key is valid
-        if (typeof apiKey !== "string" || apiKey.trim() === "") {
-          console.warn("API key is empty or not a string.");
-          return null;
-        }
-        if (apiKey.startsWith("sk-") && apiKey.length > 40) {
-          return apiKey;
-        }
-        else {
-          console.warn("API key does not appear to be valid.");
-          return null;
-        }
-      } catch (err) {
-        console.error("Failed to parse API key JSON:", err);
-      }
+    // Stored encrypted (SecureStore); older plain-text openai_api_key.json files are migrated.
+    const apiKey = SecureStore.get("openAiApiKey");
+    if (typeof apiKey !== "string" || apiKey.trim() === "") {
+      return null;
     }
-    return apiKey || null;
+    if (apiKey.startsWith("sk-") && apiKey.length > 40) {
+      return apiKey;
+    }
+    console.warn("API key does not appear to be valid.");
+    return null;
   }
 
   static saveOpenAiApiKey(apiKey: string): void {
-    const userData = app.getPath('userData');
-    const apiKeyPath = path.join(userData, "openai_api_key.json");
-    const data = { apiKey: apiKey };
-    try {
-      fs.writeFileSync(apiKeyPath, JSON.stringify(data, null, 2), "utf-8");
-    } catch (err) {
-      console.error("Failed to save API key:", err);
-    }
+    void SecureStore.set("openAiApiKey", apiKey);
   }
 
   static deleteLegacyChatApiKeys(): void {

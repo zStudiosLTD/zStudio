@@ -78,7 +78,11 @@ import { SceneManagementSender } from "./electron/SceneManagementSender";
 import { MainWatermark } from "./electron/MainWatermark";
 import { McpServer, handleMcpReply } from "./electron/McpServer";
 import { AiChatHandler } from "./electron/messages/AiChatHandler";
+import { SecureStore } from "./electron/SecureStore";
+
 import { CrashReporter } from "./electron/CrashReporter";
+import { ManagedPolicy } from "./electron/ManagedPolicy";
+
 const log = require('electron-log');
 log.transports.file.level = 'info';
 ////autoUpdater.logger = log;
@@ -319,6 +323,9 @@ attachTextContextMenuToWebviews(app);
 
 app.whenReady().then(async () => {
   FileUtils.deleteLegacyChatApiKeys();
+  // Decrypt stored secrets (login token, API key) before anything reads them; also
+  // migrates plain-text secrets saved by older versions. Needs the app to be ready.
+  await SecureStore.init();
 
   await protocol.handle("local", async (request) => {
     try {
@@ -347,7 +354,7 @@ app.whenReady().then(async () => {
   mcpServerInstance.onUserComponentsChanged = () => { if (win) TopMenu.rebuildMenu(win); };
 
   const startMcpIfEnabled = () => {
-    if (mcpServerInstance && !mcpServerInstance.isRunning() && LicenseFeaturesManager.hasFeature("mcpServer")) {
+    if (mcpServerInstance && !mcpServerInstance.isRunning() && LicenseFeaturesManager.hasFeature("mcpServer") && ManagedPolicy.mcpServerAllowed()) {
       mcpServerInstance.start(win!);
       // Give the server a tick to bind before reading the port
       setTimeout(() => {

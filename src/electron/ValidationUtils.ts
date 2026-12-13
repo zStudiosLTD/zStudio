@@ -1,5 +1,6 @@
 import { BrowserWindow, ipcMain } from "electron";
 import { BaseAssetData, InstanceData, SceneData, SpineData, ValidationNode } from "../Interfaces";
+import { isolatedWebPreferences } from "./IsolatedWindow";
 
 export class ValidationUtils {
 
@@ -103,10 +104,7 @@ export class ValidationUtils {
                 minimizable: false,
                 maximizable: false,
                 title: "Operation Summary",
-                webPreferences: {
-                    nodeIntegration: true,
-                    contextIsolation: false,
-                },
+                webPreferences: isolatedWebPreferences(),
                 ...ValidationUtils.popupOptions(width, height, parentWin),
             });
 
@@ -171,7 +169,7 @@ export class ValidationUtils {
     <button class="proceed" onclick="reply(true)">Proceed</button>
   </div>
   <script>
-    const { ipcRenderer } = require('electron');
+    const ipcRenderer = window.zsIpc; // popup-preload.ts: IPC on this window's channels only
     function reply(value) { ipcRenderer.send('${channel}', value); }
   </script>
 </body>
@@ -344,10 +342,7 @@ export class ValidationUtils {
                 minimizable: false,
                 maximizable: false,
                 title: title,
-                webPreferences: {
-                    nodeIntegration: true,
-                    contextIsolation: false,
-                },
+                webPreferences: isolatedWebPreferences(),
                 ...ValidationUtils.popupOptions(width, height, parentWin),
             });
 
@@ -409,7 +404,7 @@ export class ValidationUtils {
     <button class="close" onclick="reply()">Close</button>
   </div>
   <script>
-    const { ipcRenderer } = require('electron');
+    const ipcRenderer = window.zsIpc; // popup-preload.ts: IPC on this window's channels only
     function reply() { ipcRenderer.send('${channel}'); }
   </script>
 </body>

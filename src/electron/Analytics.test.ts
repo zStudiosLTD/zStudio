@@ -3,6 +3,7 @@ jest.mock("electron", () => require("../test-utils/mocks/electron"));
 
 import { app } from "electron";
 import { Analytics } from "./Analytics";
+import { ManagedPolicy } from "./ManagedPolicy";
 
 const THIRTY_MINUTES = 30 * 60 * 1000;
 
@@ -28,6 +29,7 @@ describe("Analytics", () => {
     state.measurement_id = "G-TEST";
     state.api_secret = "test-secret";
     delete process.env.ZSTUDIO_DISABLE_TELEMETRY;
+    ManagedPolicy.resetForTests(); // policy (incl. env vars) is read once, at startup
   });
 
   afterEach(() => {
@@ -58,6 +60,7 @@ describe("Analytics", () => {
 
     it("sends nothing when the user opts out", async () => {
       process.env.ZSTUDIO_DISABLE_TELEMETRY = "1";
+      ManagedPolicy.resetForTests();
       await Analytics.trackAppOpen();
       expect(fetchMock).not.toHaveBeenCalled();
     });

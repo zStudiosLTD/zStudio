@@ -20,6 +20,7 @@ import { LocalImageModelsWindow } from "./LocalImageModelsWindow";
 import { UserComponent, getUserComponents, invalidateUserComponents, isUsableComponentFile } from "./UserComponents";
 import { UserComponentsWindow } from "./UserComponentsWindow";
 import { getUsableLocalModels } from "./ai/LocalImageModels";
+import { ManagedPolicy } from "./ManagedPolicy";
 
 interface ResolutionMenuItem extends Electron.MenuItemConstructorOptions {
   label: string;
@@ -926,6 +927,7 @@ export class TopMenu {
       label: "Send Anonymous Usage Statistics",
       type: "checkbox",
       checked: Analytics.isUserEnabled(),
+      enabled: ManagedPolicy.telemetryAllowed(), // greyed out when the organisation turned it off
       click: (item: Electron.MenuItem) => Analytics.setUserEnabled(item.checked),
     });
     res.push({
@@ -1014,7 +1016,7 @@ export class TopMenu {
     if (!process.mas) {
       res.push({
         label: "Check for Updates",
-        enabled: true,
+        enabled: ManagedPolicy.autoUpdateAllowed(), // IT deploys updates under enterprise policy
         click: () => {
           AuthManager.runCheckUpdateFlow(win, app.getVersion(), true);
         },

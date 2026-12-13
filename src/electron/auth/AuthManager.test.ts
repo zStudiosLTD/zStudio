@@ -14,6 +14,7 @@ import { AuthManager, SERVER_URL } from "./AuthManager";
 import { AuthWindow } from "./AuthWindow";
 import { LicenseFeaturesManager } from "../LicenseFeaturesManager";
 import { userDataDir } from "../../test-utils/mocks/electron";
+import { SecureStore } from "../SecureStore";
 
 // Routes fetch by URL path ("/login", "/user/me", ...) to a canned { status, body }.
 type Route = { status?: number; body?: any } | ((init: any) => { status?: number; body?: any });
@@ -36,6 +37,7 @@ const TOKEN = "token-" + "x".repeat(20);
 
 const wipeUserData = () => {
   for (const f of fs.readdirSync(userDataDir)) fs.rmSync(`${userDataDir}/${f}`, { recursive: true, force: true });
+  SecureStore.resetForTests(); // the token and password are held in memory (decrypted at startup)
 };
 
 describe("AuthManager", () => {

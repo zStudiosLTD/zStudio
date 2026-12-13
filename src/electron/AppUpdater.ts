@@ -12,6 +12,7 @@ const { exec, spawn } = require('child_process');
 import * as path from "path";
 import { DebugUtils } from "../DebugUtils";
 import { isOfficialBuild } from "./BuildConfig";
+import { ManagedPolicy } from "./ManagedPolicy";
 
 interface RemoteVersionInfo {
     version: string;
@@ -40,6 +41,7 @@ export class AppUpdater {
 
     /** Called when the server has already determined an update is needed — skips the redundant server round-trip. */
     offerUpdate(downloadUrl: string, newVersion: string, progressCallback?: (percent: number) => void) {
+        if (!ManagedPolicy.autoUpdateAllowed()) return;
         if (this.busy) return;
         this.updateCallback = progressCallback;
         this.promptUpdate(downloadUrl, newVersion);
@@ -52,6 +54,13 @@ export class AppUpdater {
      * latest-release.json only if the server can't be reached.
      */
     async checkForUpdates(updateCallback?: (percent: number) => void, userPrompt: boolean = false, serverUrl?: string): Promise<void> {
+        // Enterprise policy: IT deploys updates, so never check, download or install.
+        if (!ManagedPolicy.autoUpdateAllowed()) {
+            if (userPrompt) {
+                dialog.showMessageBox({ type: "info", title: "Check for Updates", message: "Updates are managed by your organisation.", buttons: ["OK"] });
+            }
+            return;
+        }
         // Forks must not update themselves to the official zStudio release.
         if (!isOfficialBuild()) {
             if (userPrompt) {
@@ -108,6 +117,13 @@ export class AppUpdater {
 
     /** Public release file only (zstudiosltd.com/latest-release.json): the fallback when the server is unreachable. */
     checkForUpdatesPublic(updateCallback?: (percent: number) => void, userPrompt: boolean = false) {
+        // Enterprise policy: IT deploys updates, so never check, download or install.
+        if (!ManagedPolicy.autoUpdateAllowed()) {
+            if (userPrompt) {
+                dialog.showMessageBox({ type: "info", title: "Check for Updates", message: "Updates are managed by your organisation.", buttons: ["OK"] });
+            }
+            return;
+        }
         // Forks must not update themselves to the official zStudio release.
         if (!isOfficialBuild()) {
             if (userPrompt) {

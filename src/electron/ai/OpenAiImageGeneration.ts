@@ -6,9 +6,11 @@ import * as os from "os";
 import { app, dialog } from "electron";
 import { DebugUtils } from "../../DebugUtils";
 
+import { ManagedPolicy } from "../ManagedPolicy";
 
 export class OpenAiImageGeneration {
     static async generateImage(prompt: string, width: number, height: number, transparentBackground: boolean, apiKey: string): Promise<string> {
+        if (!ManagedPolicy.cloudAllowed()) throw new Error(ManagedPolicy.DISABLED_MESSAGE);
 
         const openai = new OpenAI({
             apiKey: apiKey!,

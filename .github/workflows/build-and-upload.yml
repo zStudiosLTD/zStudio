@@ -291,6 +291,24 @@ jobs:
           name: linux-build
           path: dist
 
+      # SBOM + checksums: lets anyone (e.g. a company's security review) see exactly what's
+      # inside the installers and verify the files they downloaded are the ones built here.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate SBOM
+        run: |
+          npm ci --ignore-scripts
+          npm run sbom -- dist/zStudio-sbom.cdx.json
+
+      - name: Write SHA-256 checksums
+        run: |
+          cd dist
+          sha256sum zStudio-latest.* zStudio-sbom.cdx.json > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: Install GitHub CLI
         run: |
           sudo apt update
@@ -309,7 +327,7 @@ jobs:
           FULL_TAG=${GITHUB_REF#refs/tags/}
           RELEASE_TITLE="zStudio ${FULL_TAG}"
 
-          FILES=("dist/zStudio-latest.dmg" "dist/zStudio-latest.AppImage")
+          FILES=("dist/zStudio-latest.dmg" "dist/zStudio-latest.AppImage" "dist/zStudio-sbom.cdx.json" "dist/SHA256SUMS.txt")
           if [ -f dist/zStudio-latest.exe ]; then FILES+=("dist/zStudio-latest.exe"); fi
 
           echo "Creating/updating release $FULL_TAG in $PUBLIC_REPO with: ${FILES[*]}"
